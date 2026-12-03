@@ -45,7 +45,7 @@ class EcoembesFacadeTest {
     void setUp() {
         today = LocalDate.now();
         AuthAppService auth = new PartialPersistenceFixture().auth(new ServerState());
-        ContainerAppService containers = new ContainerAppService();
+        ContainerAppService containers = new PartialPersistenceFixture().containers();
         PlantAppService plants = new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
         AssignmentAppService assignments = new AssignmentAppService(containers, plants);
         facade = new EcoembesFacade(auth, containers, plants, assignments);

@@ -1,4 +1,15 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.domain;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,20 +20,30 @@ import java.util.Optional;
 import es.deusto.sd.ecoembes.exception.ConflictException;
 
 /** Contenedor con capacidad máxima de envases e historial de mediciones. */
+@Entity
 public class Container {
 
-    private final String id;
-    private final String address;
-    private final String postalCode;
-    private final int capacity;
-    private final List<ContainerReading> readings;
+    @Id
+    private String id;
+    @Column(length = 500)
+    private String address;
+    @Column(length = 5)
+    private String postalCode;
+    private int capacity;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "container_reading", joinColumns = @JoinColumn(name = "container_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"container_id", "reading_date"}))
+    @OrderBy("date ASC")
+    private List<ContainerReading> readings = new ArrayList<>();
+
+    protected Container() {
+    }
 
     public Container(String id, String address, String postalCode, int capacity) {
         this.id = id;
         this.address = address;
         this.postalCode = postalCode;
         this.capacity = capacity;
-        this.readings = new ArrayList<>();
     }
 
     public String getId() {

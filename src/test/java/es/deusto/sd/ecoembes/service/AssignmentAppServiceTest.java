@@ -1,4 +1,7 @@
+// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
+
+import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -36,7 +39,7 @@ class AssignmentAppServiceTest {
     void setUp() {
         today = LocalDate.now();
         ana = new Employee(1L, "Ana García", "ana.garcia@ecoembes.es", "hash");
-        containerService = new ContainerAppService();
+        containerService = new PartialPersistenceFixture().containers();
         plantService = new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
         assignmentService = new AssignmentAppService(containerService, plantService);
     }
