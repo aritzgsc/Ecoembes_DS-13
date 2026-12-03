@@ -1,12 +1,23 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.domain;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Column;
+
 /** Representa a una persona del equipo de Ecoembes autorizada para usar el sistema. */
+@Entity
 public class Employee {
 
-    private final long id;
-    private final String name;
-    private final String email;
-    private final String passwordHash;
+    @Id
+    private long id;
+    private String name;
+    @Column(nullable = false, unique = true)
+    private String email;
+    private String passwordHash;
+
+    protected Employee() {
+    }
 
     public Employee(long id, String name, String email, String passwordHash) {
         this.id = id;

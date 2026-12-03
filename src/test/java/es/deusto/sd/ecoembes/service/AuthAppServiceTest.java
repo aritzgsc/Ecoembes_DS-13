@@ -1,4 +1,7 @@
+// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
+
+import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,7 +30,7 @@ class AuthAppServiceTest {
     @BeforeEach
     void setUp() {
         serverState = new ServerState();
-        authAppService = new AuthAppService(serverState);
+        authAppService = new PartialPersistenceFixture().auth(serverState);
     }
 
     @Test

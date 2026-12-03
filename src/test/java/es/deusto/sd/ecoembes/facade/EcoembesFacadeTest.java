@@ -1,4 +1,7 @@
+// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.facade;
+
+import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,7 +44,7 @@ class EcoembesFacadeTest {
     @BeforeEach
     void setUp() {
         today = LocalDate.now();
-        AuthAppService auth = new AuthAppService(new ServerState());
+        AuthAppService auth = new PartialPersistenceFixture().auth(new ServerState());
         ContainerAppService containers = new ContainerAppService();
         PlantAppService plants = new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
         AssignmentAppService assignments = new AssignmentAppService(containers, plants);

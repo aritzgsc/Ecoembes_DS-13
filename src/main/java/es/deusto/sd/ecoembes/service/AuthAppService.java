@@ -1,10 +1,10 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
-
-import java.util.List;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import es.deusto.sd.ecoembes.dao.EmployeeDAO;
 import es.deusto.sd.ecoembes.domain.Employee;
 import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.UnauthorizedException;
@@ -15,18 +15,12 @@ import es.deusto.sd.ecoembes.state.ServerState;
 public class AuthAppService {
 
     private final ServerState serverState;
-    private final List<Employee> employees;
+    private final EmployeeDAO employeeDao;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public AuthAppService(ServerState serverState) {
+    public AuthAppService(ServerState serverState, EmployeeDAO employeeDao) {
         this.serverState = serverState;
-
-        // Datos de prueba del Prototipo 1. Solo guardamos hashes en memoria.
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        this.employees = List.of(
-                new Employee(1L, "Ana García", "ana.garcia@ecoembes.es", encoder.encode("ana123")),
-                new Employee(2L, "Luis Pérez", "luis.perez@ecoembes.es", encoder.encode("luis123")),
-                new Employee(3L, "Marta Ruiz", "marta.ruiz@ecoembes.es", encoder.encode("marta123"))
-        );
+        this.employeeDao = employeeDao;
     }
 
     /** Comprueba las credenciales y devuelve el token de una nueva sesión. */
@@ -35,15 +29,10 @@ public class AuthAppService {
             throw new BadRequestException("El correo y la contraseña son obligatorios.");
         }
 
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        for (Employee employee : employees) {
-            if (employee.getEmail().equalsIgnoreCase(email)
-                    && encoder.matches(password, employee.getPasswordHash())) {
-                return serverState.addSession(employee);
-            }
-        }
-
-        throw new UnauthorizedException("Correo o contraseña incorrectos.");
+        Employee employee = employeeDao.findByEmailIgnoreCase(email)
+                .filter(candidate -> encoder.matches(password, candidate.getPasswordHash()))
+                .orElseThrow(() -> new UnauthorizedException("Correo o contraseña incorrectos."));
+        return serverState.addSession(employee);
     }
 
     /** Cierra una sesión; si el token no existe, rechaza la operación. */
