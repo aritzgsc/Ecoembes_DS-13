@@ -1,7 +1,7 @@
-// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
 
-import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
+import es.deusto.sd.ecoembes.support.EcoembesTestFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,9 +21,8 @@ import es.deusto.sd.ecoembes.domain.Employee;
 import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.ConflictException;
 import es.deusto.sd.ecoembes.exception.NotFoundException;
-import es.deusto.sd.ecoembes.external.ContSocketGateway;
-import es.deusto.sd.ecoembes.external.PlasSBGateway;
 import es.deusto.sd.ecoembes.external.RecyclingPlantGateway;
+import es.deusto.sd.ecoembes.external.PlantAssignmentNotice;
 
 /** Pruebas unitarias de asignaciones sin levantar Spring. */
 class AssignmentAppServiceTest {
@@ -32,6 +32,8 @@ class AssignmentAppServiceTest {
     private ContainerAppService containerService;
     private PlantAppService plantService;
     private AssignmentAppService assignmentService;
+    private EcoembesTestFixture fixture;
+    private AssignmentNotificationService notifications;
     private Employee ana;
     private LocalDate today;
 
@@ -39,9 +41,10 @@ class AssignmentAppServiceTest {
     void setUp() {
         today = LocalDate.now();
         ana = new Employee(1L, "Ana García", "ana.garcia@ecoembes.es", "hash");
-        containerService = new PartialPersistenceFixture().containers();
-        plantService = new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
-        assignmentService = new AssignmentAppService(containerService, plantService);
+        fixture = new EcoembesTestFixture();
+        containerService = fixture.containers();
+        plantService = fixture.plants();
+        assignmentService = fixture.assignments(containerService, plantService);
     }
 
     @Test
@@ -59,8 +62,7 @@ class AssignmentAppServiceTest {
         assertEquals(0.1485, assignmentService.getAssignedTons("PLASSB", today), EPSILON);
         assertEquals(List.of(assignment), assignmentService.getAssignments("PLASSB", today));
         // La asignación también consulta y registra la capacidad de la planta.
-        assertEquals(0.40, plantService.getPlant("PLASSB")
-                .getCapacityAt(today).orElseThrow().getTotalTons(), EPSILON);
+        assertEquals(0.40, fixture.capacities.findByPlant_IdAndDate("PLASSB", today).orElseThrow().getTotalTons(), EPSILON);
     }
 
     @Test
@@ -81,7 +83,7 @@ class AssignmentAppServiceTest {
     @Test
     void sinLecturaRechazaSinGuardarNiNotificarYTrasMedicionSePuedeAsignar() {
         RecordingGateway fakePlas = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
-        AssignmentAppService app = withGateways(List.of(fakePlas));
+        AssignmentAppService app = withGateways(Map.of("PLASSB", fakePlas));
         containerService.createContainer("CONT-011", "Calle Nueva 1", "48009", 1000);
 
         assertThrows(ConflictException.class, () -> app.assignContainers(
@@ -94,6 +96,7 @@ class AssignmentAppServiceTest {
         Assignment accepted = app.assignContainers(ana, "PLASSB", today, List.of("CONT-011"));
         assertEquals(125, accepted.getTotalPackages());
         assertEquals(0.00375, accepted.getTotalTons(), EPSILON);
+        notifications.deliverPending();
         assertEquals(List.of("1:125:" + today), fakePlas.notifications);
     }
 
@@ -121,7 +124,7 @@ class AssignmentAppServiceTest {
     @Test
     void listasNulaVaciaYConDuplicadosDevuelvenBadRequest() {
         RecordingGateway gateway = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
-        AssignmentAppService app = withGateways(List.of(gateway));
+        AssignmentAppService app = withGateways(Map.of("PLASSB", gateway));
 
         assertThrows(BadRequestException.class, () -> app.assignContainers(ana, "PLASSB", today, null));
         assertThrows(BadRequestException.class, () -> app.assignContainers(ana, "PLASSB", today, List.of()));
@@ -134,7 +137,7 @@ class AssignmentAppServiceTest {
     @Test
     void prioridadDePlantaFechaYExistenciaDeContenedores() {
         RecordingGateway gateway = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
-        AssignmentAppService app = withGateways(List.of(gateway));
+        AssignmentAppService app = withGateways(Map.of("PLASSB", gateway));
 
         // Una planta inexistente da 404 antes de examinar una fecha inválida.
         assertThrows(NotFoundException.class, () -> app.assignContainers(
@@ -154,7 +157,7 @@ class AssignmentAppServiceTest {
     void variasAsignacionesSumanToneladasYNotificanSoloALaPlantaElegida() {
         RecordingGateway fakePlas = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
         RecordingGateway fakeCont = new RecordingGateway("CONTSOCKET", "ContSocket Ltd.", 0.30);
-        AssignmentAppService app = withGateways(List.of(fakePlas, fakeCont));
+        AssignmentAppService app = withGateways(Map.of("PLASSB", fakePlas, "CONTSOCKET", fakeCont));
 
         Assignment first = app.assignContainers(ana, "PLASSB", today, List.of("CONT-001"));
         Assignment second = app.assignContainers(ana, "PLASSB", today, List.of("CONT-002"));
@@ -170,12 +173,15 @@ class AssignmentAppServiceTest {
         assertEquals(2, app.getAssignments("PLASSB", null).size());
         assertEquals(2, app.getAssignments("PLASSB", today).size());
         assertTrue(app.getAssignments("PLASSB", today.plusDays(1)).isEmpty());
+        notifications.deliverPending();
         assertEquals(List.of("1:400:" + today, "1:1200:" + today), fakePlas.notifications);
         assertEquals(List.of("1:400:" + today.plusDays(1)), fakeCont.notifications);
     }
 
-    private AssignmentAppService withGateways(List<RecyclingPlantGateway> gateways) {
-        return new AssignmentAppService(containerService, new PlantAppService(gateways));
+    private AssignmentAppService withGateways(Map<String, RecyclingPlantGateway> gateways) {
+        PlantAppService service = fixture.plants(gateways);
+        notifications = new AssignmentNotificationService(fixture.assignments, service);
+        return fixture.assignments(containerService, service);
     }
 
     /** Sustituye el envío externo por una lista de llamadas observables en el test. */
@@ -208,8 +214,8 @@ class AssignmentAppServiceTest {
         }
 
         @Override
-        public void notifyAssignment(LocalDate date, int containerCount, int packageCount) {
-            notifications.add(containerCount + ":" + packageCount + ":" + date);
+        public void notifyAssignment(PlantAssignmentNotice notice) {
+            notifications.add(notice.containerCount() + ":" + notice.packageCount() + ":" + notice.date());
         }
     }
 }

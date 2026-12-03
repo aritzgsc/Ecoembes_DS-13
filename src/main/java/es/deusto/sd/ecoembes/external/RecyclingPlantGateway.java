@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.external;
 
 import java.time.LocalDate;
@@ -11,5 +12,5 @@ public interface RecyclingPlantGateway {
 
     double getCapacity(LocalDate date);
 
-    void notifyAssignment(LocalDate date, int containerCount, int packageCount);
+    void notifyAssignment(PlantAssignmentNotice notice);
 }

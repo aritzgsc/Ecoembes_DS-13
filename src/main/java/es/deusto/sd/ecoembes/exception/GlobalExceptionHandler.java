@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.exception;
 
 import org.springframework.http.HttpStatus;
@@ -51,5 +52,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDTO> handleBadInput(Exception e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDTO("Los datos de la petición no tienen un formato válido"));
+    }
+
+    @ExceptionHandler(PlantCommunicationException.class)
+    public ResponseEntity<ErrorDTO> handlePlantCommunication(PlantCommunicationException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ErrorDTO(exception.getMessage()));
     }
 }

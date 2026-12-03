@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.facade;
 
 import java.time.LocalDate;
@@ -233,7 +234,7 @@ public class EcoembesFacade {
 
     /** 9. Consulta la capacidad total, asignada y disponible de una planta. */
     @GetMapping("/plants/{plantId}/capacity")
-    @Operation(summary = "Consultar capacidad de una planta", description = "Capacidades simuladas en toneladas para hoy y los nueve días siguientes, según la fecha del servidor. La capacidad total consultada se conserva en el histórico de la planta; availableTons = totalTons - assignedTons.")
+    @Operation(summary = "Consultar capacidad de una planta", description = "Capacidades declaradas en toneladas para hoy y los nueve días siguientes, según la fecha del servidor. La capacidad total consultada se conserva en el histórico de la planta; availableTons = totalTons - assignedTons.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Capacidad recuperada",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = PlantCapacityDTO.class))),
@@ -242,25 +243,27 @@ public class EcoembesFacade {
             @ApiResponse(responseCode = "401", description = "Token no activo",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class))),
             @ApiResponse(responseCode = "404", description = "Planta inexistente",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class))),
+            @ApiResponse(responseCode = "502", description = "No se pudo consultar la planta externa",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class)))
     })
     public ResponseEntity<PlantCapacityDTO> getPlantCapacity(
-            @Parameter(description = "Identificador de la planta simulada: PLASSB o CONTSOCKET.", example = "PLASSB")
+            @Parameter(description = "Identificador de la planta: PLASSB o CONTSOCKET.", example = "PLASSB")
             @PathVariable String plantId,
             @Parameter(description = "Fecha de capacidad ISO yyyy-MM-dd, entre hoy y hoy+9 según el servidor.")
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @Parameter(description = "Token numérico de una sesión activa, obtenido mediante login. Se invalida con logout o al reiniciar.", example = "1794400000000")
             @RequestParam long token) {
         authAppService.validateToken(token);
-        RecyclingPlant plant = plantAppService.getPlant(plantId);
         double totalTons = plantAppService.getTotalCapacity(plantId, date);
+        RecyclingPlant plant = plantAppService.getPlant(plantId);
         double assignedTons = assignmentAppService.getAssignedTons(plantId, date);
         return ResponseEntity.ok(DtoAssembler.toPlantCapacityDTO(plant, date, totalTons, assignedTons));
     }
 
     /** 10. Delega toda la validación y registro de la asignación al servicio. */
     @PostMapping("/plants/{plantId}/assignments")
-    @Operation(summary = "Asignar contenedores a una planta", description = "Asignación todo-o-nada para hoy o los nueve días siguientes. La selección debe ser no vacía, sin IDs repetidos y con lecturas disponibles. Un contenedor solo puede asignarse una vez por fecha, incluso entre plantas. La carga usa la última lectura y 0,03 kg por envase; la notificación a la planta se simula.")
+    @Operation(summary = "Asignar contenedores a una planta", description = "Asignación todo-o-nada para hoy o los nueve días siguientes. La selección debe ser no vacía, sin IDs repetidos y con lecturas disponibles. Un contenedor solo puede asignarse una vez por fecha, incluso entre plantas. La carga usa la última lectura y 0,03 kg por envase; la notificación del hito de persistencia aún se simula.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Asignación registrada",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = AssignmentDTO.class))),
@@ -271,10 +274,12 @@ public class EcoembesFacade {
             @ApiResponse(responseCode = "404", description = "Planta o contenedor inexistente",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class))),
             @ApiResponse(responseCode = "409", description = "Conflicto de asignación o capacidad",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class))),
+            @ApiResponse(responseCode = "502", description = "No se pudo consultar la planta externa",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class)))
     })
     public ResponseEntity<AssignmentDTO> assignContainers(
-            @Parameter(description = "Identificador de la planta simulada: PLASSB o CONTSOCKET.", example = "PLASSB")
+            @Parameter(description = "Identificador de la planta: PLASSB o CONTSOCKET.", example = "PLASSB")
             @PathVariable String plantId,
             @RequestBody AssignmentRequestDTO request,
             @Parameter(description = "Token numérico de una sesión activa, obtenido mediante login. Se invalida con logout o al reiniciar.", example = "1794400000000")
@@ -289,7 +294,7 @@ public class EcoembesFacade {
 
     /** 11. Lista asignaciones; el parámetro date es opcional. */
     @GetMapping("/plants/{plantId}/assignments")
-    @Operation(summary = "Consultar asignaciones de una planta", description = "Devuelve las asignaciones de la planta y su auditoría: empleado responsable y fecha de registro. date filtra por fecha; al omitirlo se devuelve todo el registro en memoria.")
+    @Operation(summary = "Consultar asignaciones de una planta", description = "Devuelve las asignaciones de la planta y su auditoría: empleado responsable y fecha de registro. date filtra por fecha; al omitirlo se devuelve todo el registro persistido.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Asignaciones recuperadas",
                     content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = AssignmentDTO.class)))),
@@ -301,7 +306,7 @@ public class EcoembesFacade {
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorDTO.class)))
     })
     public ResponseEntity<List<AssignmentDTO>> getAssignments(
-            @Parameter(description = "Identificador de la planta simulada: PLASSB o CONTSOCKET.", example = "PLASSB")
+            @Parameter(description = "Identificador de la planta: PLASSB o CONTSOCKET.", example = "PLASSB")
             @PathVariable String plantId,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,

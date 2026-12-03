@@ -1,7 +1,7 @@
-// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
 
-import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
+import es.deusto.sd.ecoembes.support.EcoembesTestFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -20,7 +20,7 @@ import es.deusto.sd.ecoembes.exception.ConflictException;
 class ContainerCreationConcurrencyTest {
     @Test
     void soloUnAltaConcurrentePuedeAceptarElMismoIdentificador() throws Exception {
-        ContainerAppService service = new PartialPersistenceFixture().containers();
+        ContainerAppService service = new EcoembesTestFixture().containers();
         ExecutorService pool = Executors.newFixedThreadPool(16);
         try {
             for (int round = 0; round < 100; round++) {

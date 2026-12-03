@@ -1,30 +1,34 @@
-// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes;
 
+import java.time.LocalDate;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import es.deusto.sd.ecoembes.dao.EmployeeDAO;
-import es.deusto.sd.ecoembes.domain.Employee;
-import java.time.LocalDate;
 import es.deusto.sd.ecoembes.dao.ContainerDAO;
+import es.deusto.sd.ecoembes.dao.EmployeeDAO;
+import es.deusto.sd.ecoembes.dao.RecyclingPlantDAO;
 import es.deusto.sd.ecoembes.domain.Container;
 import es.deusto.sd.ecoembes.domain.ContainerReading;
+import es.deusto.sd.ecoembes.domain.Employee;
 import es.deusto.sd.ecoembes.domain.FillLevel;
+import es.deusto.sd.ecoembes.domain.RecyclingPlant;
 
-/** Inicializa los datos de demostración del hito de persistencia. */
+/** Carga ejemplos de P1 sin sobrescribir los datos de las ejecuciones anteriores. */
 @Component
 public class DataInitializer implements ApplicationRunner {
 
     private final EmployeeDAO employees;
     private final ContainerDAO containers;
+    private final RecyclingPlantDAO plants;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public DataInitializer(EmployeeDAO employees, ContainerDAO containers) {
+    public DataInitializer(EmployeeDAO employees, ContainerDAO containers, RecyclingPlantDAO plants) {
         this.employees = employees;
         this.containers = containers;
+        this.plants = plants;
     }
 
     @Override
@@ -33,6 +37,8 @@ public class DataInitializer implements ApplicationRunner {
         addEmployee(1L, "Ana García", "ana.garcia@ecoembes.es", "ana123");
         addEmployee(2L, "Luis Pérez", "luis.perez@ecoembes.es", "luis123");
         addEmployee(3L, "Marta Ruiz", "marta.ruiz@ecoembes.es", "marta123");
+        addPlant("PLASSB", "PlasSB Ltd.");
+        addPlant("CONTSOCKET", "ContSocket Ltd.");
         LocalDate today = LocalDate.now();
         addContainer(today, "CONT-001", "Calle Ercilla 10, Bilbao", "48009", 2000, 400);
         addContainer(today, "CONT-002", "Gran Vía 25, Bilbao", "48009", 2000, 1200);
@@ -49,6 +55,12 @@ public class DataInitializer implements ApplicationRunner {
     private void addEmployee(long id, String name, String email, String demoPassword) {
         if (!employees.existsById(id)) {
             employees.save(new Employee(id, name, email, encoder.encode(demoPassword)));
+        }
+    }
+
+    private void addPlant(String id, String name) {
+        if (!plants.existsById(id)) {
+            plants.save(new RecyclingPlant(id, name));
         }
     }
 

@@ -1,7 +1,7 @@
-// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.facade;
 
-import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
+import es.deusto.sd.ecoembes.support.EcoembesTestFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,8 +26,6 @@ import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.ConflictException;
 import es.deusto.sd.ecoembes.exception.NotFoundException;
 import es.deusto.sd.ecoembes.exception.UnauthorizedException;
-import es.deusto.sd.ecoembes.external.ContSocketGateway;
-import es.deusto.sd.ecoembes.external.PlasSBGateway;
 import es.deusto.sd.ecoembes.service.AssignmentAppService;
 import es.deusto.sd.ecoembes.service.AuthAppService;
 import es.deusto.sd.ecoembes.service.ContainerAppService;
@@ -44,10 +42,11 @@ class EcoembesFacadeTest {
     @BeforeEach
     void setUp() {
         today = LocalDate.now();
-        AuthAppService auth = new PartialPersistenceFixture().auth(new ServerState());
-        ContainerAppService containers = new PartialPersistenceFixture().containers();
-        PlantAppService plants = new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
-        AssignmentAppService assignments = new AssignmentAppService(containers, plants);
+        var fixture = new EcoembesTestFixture();
+        AuthAppService auth = fixture.auth(new ServerState());
+        ContainerAppService containers = fixture.containers();
+        PlantAppService plants = fixture.plants();
+        AssignmentAppService assignments = fixture.assignments(containers, plants);
         facade = new EcoembesFacade(auth, containers, plants, assignments);
         token = facade.login(new LoginRequestDTO("ana.garcia@ecoembes.es", "ana123")).getBody().token();
     }

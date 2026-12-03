@@ -1,4 +1,7 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
+
+import es.deusto.sd.ecoembes.support.EcoembesTestFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -19,15 +21,24 @@ import es.deusto.sd.ecoembes.domain.PlantCapacityRecord;
 import es.deusto.sd.ecoembes.domain.RecyclingPlant;
 import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.NotFoundException;
-import es.deusto.sd.ecoembes.external.ContSocketGateway;
-import es.deusto.sd.ecoembes.external.PlasSBGateway;
+import es.deusto.sd.ecoembes.support.TestContSocketGateway;
+import es.deusto.sd.ecoembes.support.TestPlasSBGateway;
+import es.deusto.sd.ecoembes.external.PlantAssignmentNotice;
 import es.deusto.sd.ecoembes.external.RecyclingPlantGateway;
 
 /** Pruebas unitarias del servicio de plantas, sin contexto Spring. */
 class PlantAppServiceTest {
 
+    private final EcoembesTestFixture fixture = new EcoembesTestFixture();
+
     private PlantAppService newService() {
-        return new PlantAppService(List.of(new PlasSBGateway(), new ContSocketGateway()));
+        return fixture.plants();
+    }
+
+    private PlantAppService withAdditionalGateway(FakeGateway gateway) {
+        fixture.plants.save(new RecyclingPlant("FAKE", "Planta de prueba"));
+        return fixture.plants(Map.of("PLASSB", new TestPlasSBGateway(),
+                "CONTSOCKET", new TestContSocketGateway(), "FAKE", gateway));
     }
 
     @Test
@@ -59,57 +70,51 @@ class PlantAppServiceTest {
     void historicoGuardaPorFechaYPorPlantaSinBorrarFechasAnteriores() {
         PlantAppService service = newService();
         LocalDate today = LocalDate.now();
-        RecyclingPlant plas = service.getPlant("PLASSB");
-        RecyclingPlant cont = service.getPlant("CONTSOCKET");
-        assertTrue(plas.getCapacityHistory().isEmpty());
+        assertTrue(fixture.capacities.findByPlant_IdOrderByDateAsc("PLASSB").isEmpty());
 
         service.getTotalCapacity("PLASSB", today.plusDays(1));
         service.getTotalCapacity("PLASSB", today);
         service.getTotalCapacity("PLASSB", today); // Repetir fecha no añade otro registro.
         service.getTotalCapacity("CONTSOCKET", today);
 
-        assertEquals(2, plas.getCapacityHistory().size());
-        assertEquals(today, plas.getCapacityHistory().get(0).getDate());
-        assertEquals(today.plusDays(1), plas.getCapacityHistory().get(1).getDate());
-        assertEquals(0.40, plas.getCapacityAt(today).orElseThrow().getTotalTons(), 1e-9);
-        assertEquals(0.35, plas.getCapacityAt(today.plusDays(1)).orElseThrow().getTotalTons(), 1e-9);
-        assertTrue(plas.getCapacityAt(today.plusDays(2)).isEmpty());
-        assertEquals(1, cont.getCapacityHistory().size());
-        assertEquals(0.30, cont.getCapacityAt(today).orElseThrow().getTotalTons(), 1e-9);
-        assertThrows(UnsupportedOperationException.class, () -> plas.getCapacityHistory().clear());
+        assertEquals(2, fixture.capacities.findByPlant_IdOrderByDateAsc("PLASSB").size());
+        assertEquals(today, fixture.capacities.findByPlant_IdOrderByDateAsc("PLASSB").get(0).getDate());
+        assertEquals(today.plusDays(1), fixture.capacities.findByPlant_IdOrderByDateAsc("PLASSB").get(1).getDate());
+        assertEquals(0.40, fixture.capacities.findByPlant_IdAndDate("PLASSB", today).orElseThrow().getTotalTons(), 1e-9);
+        assertEquals(0.35, fixture.capacities.findByPlant_IdAndDate("PLASSB", today.plusDays(1)).orElseThrow().getTotalTons(), 1e-9);
+        assertTrue(fixture.capacities.findByPlant_IdAndDate("PLASSB", today.plusDays(2)).isEmpty());
+        assertEquals(1, fixture.capacities.findByPlant_IdOrderByDateAsc("CONTSOCKET").size());
+        assertEquals(0.30, fixture.capacities.findByPlant_IdAndDate("CONTSOCKET", today).orElseThrow().getTotalTons(), 1e-9);
+
     }
 
     @Test
     void registroDeCapacidadValidaYActualizaSinDuplicarFecha() {
         RecyclingPlant plant = new RecyclingPlant("TEST", "Planta test");
         LocalDate date = LocalDate.now();
-        PlantCapacityRecord record = new PlantCapacityRecord(date, 0.45);
+        PlantCapacityRecord record = new PlantCapacityRecord(plant, date, 0.45);
         assertEquals(date, record.getDate());
         assertEquals(0.45, record.getTotalTons(), 1e-9);
+        record.updateTotal(0.50);
+        assertEquals(0.50, record.getTotalTons(), 1e-9);
 
-        plant.recordCapacity(date, 0.40);
-        plant.recordCapacity(date, 0.50);
-        assertEquals(1, plant.getCapacityHistory().size());
-        assertEquals(0.50, plant.getCapacityAt(date).orElseThrow().getTotalTons(), 1e-9);
-
-        assertThrows(IllegalArgumentException.class, () -> plant.recordCapacity(null, 0.40));
-        assertThrows(IllegalArgumentException.class, () -> plant.recordCapacity(date, -1));
-        assertThrows(IllegalArgumentException.class, () -> plant.recordCapacity(date, Double.NaN));
-        assertThrows(IllegalArgumentException.class, () -> plant.recordCapacity(date, Double.POSITIVE_INFINITY));
-        assertEquals(1, plant.getCapacityHistory().size());
+        assertThrows(IllegalArgumentException.class, () -> new PlantCapacityRecord(plant, null, 0.40));
+        assertThrows(IllegalArgumentException.class, () -> record.updateTotal(-1));
+        assertThrows(IllegalArgumentException.class, () -> record.updateTotal(Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> record.updateTotal(Double.POSITIVE_INFINITY));
     }
 
     @Test
     void rechazaFechasInvalidasAntesDeConsultarElGateway() {
         FakeGateway fake = new FakeGateway();
-        PlantAppService service = new PlantAppService(List.of(fake));
+        PlantAppService service = withAdditionalGateway(fake);
         LocalDate today = LocalDate.now();
 
         assertThrows(BadRequestException.class, () -> service.getTotalCapacity("FAKE", null));
         assertThrows(BadRequestException.class, () -> service.getTotalCapacity("FAKE", today.minusDays(1)));
         assertThrows(BadRequestException.class, () -> service.getTotalCapacity("FAKE", today.plusDays(10)));
         assertEquals(0, fake.capacityCalls);
-        assertTrue(service.getPlant("FAKE").getCapacityHistory().isEmpty());
+        assertTrue(fixture.capacities.findByPlant_IdOrderByDateAsc("FAKE").isEmpty());
     }
 
     @Test
@@ -119,28 +124,26 @@ class PlantAppServiceTest {
         assertThrows(NotFoundException.class, () -> service.getPlant("NO-EXISTE"));
         assertThrows(NotFoundException.class, () -> service.getTotalCapacity("NO-EXISTE", null));
         assertThrows(NotFoundException.class,
-                () -> service.notifyAssignment("NO-EXISTE", LocalDate.now(), 1, 100));
+                () -> service.notifyAssignment("NO-EXISTE", new PlantAssignmentNotice(1, LocalDate.now(), 1, 100)));
     }
 
     @Test
     void ventanaMovilConservaFechasExistentesYAnadeNuevas() throws Exception {
         LocalDate today = LocalDate.now();
-        comprobarVentanaMovil(new PlasSBGateway(), today, 0.35, 0.40, 0.35);
-        comprobarVentanaMovil(new ContSocketGateway(), today, 0.30, 0.30, 0.30);
+        comprobarVentanaMovil(new TestPlasSBGateway(), today, 0.35, 0.40, 0.35);
+        comprobarVentanaMovil(new TestContSocketGateway(), today, 0.30, 0.30, 0.30);
     }
 
     @Test
     void admiteUnaTerceraPlantaSinCambiarElServicio() {
         FakeGateway extra = new FakeGateway();
-        PlantAppService service = new PlantAppService(
-                List.of(new PlasSBGateway(), new ContSocketGateway(), extra));
+        PlantAppService service = withAdditionalGateway(extra);
 
         assertEquals(3, service.getPlants().size());
         assertEquals("Planta de prueba", service.getPlant("FAKE").getName());
         assertEquals(0.99, service.getTotalCapacity("FAKE", LocalDate.now()), 1e-9);
         assertEquals(1, extra.capacityCalls);
-        assertEquals(0.99, service.getPlant("FAKE")
-                .getCapacityAt(LocalDate.now()).orElseThrow().getTotalTons(), 1e-9);
+        assertEquals(0.99, fixture.capacities.findByPlant_IdAndDate("FAKE", LocalDate.now()).orElseThrow().getTotalTons(), 1e-9);
     }
 
     /** Simula un cambio de fecha llamando solo desde el test al método privado. */
@@ -196,7 +199,7 @@ class PlantAppServiceTest {
         }
 
         @Override
-        public void notifyAssignment(LocalDate date, int containerCount, int packageCount) {
+        public void notifyAssignment(PlantAssignmentNotice notice) {
             // Sin efectos externos en la prueba.
         }
     }

@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.external;
 
 import java.time.LocalDate;
@@ -7,7 +8,7 @@ import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-/** Simula la planta PlasSB; en el Prototipo 2 se conectará por HTTP. */
+/** Simula la planta PlasSB para las comprobaciones aisladas. */
 @Component
 public class PlasSBGateway implements RecyclingPlantGateway {
 
@@ -46,9 +47,9 @@ public class PlasSBGateway implements RecyclingPlantGateway {
 
     /** En P1 solo registra la notificación; en P2 se enviará por HTTP. */
     @Override
-    public void notifyAssignment(LocalDate date, int containerCount, int packageCount) {
+    public void notifyAssignment(PlantAssignmentNotice notice) {
         System.out.printf("[PlasSB - simulado] %s: %d contenedores, %d envases%n",
-                date, containerCount, packageCount);
+                notice.date(), notice.containerCount(), notice.packageCount());
     }
 
     /** Desplaza la ventana conservando las capacidades ya anunciadas para cada fecha. */
@@ -56,7 +57,7 @@ public class PlasSBGateway implements RecyclingPlantGateway {
         capacityByDate.keySet().removeIf(date -> date.isBefore(today));
         for (int day = 0; day < 10; day++) {
             LocalDate date = today.plusDays(day);
-            int profileIndex = (int) Math.floorMod(
+            int profileIndex = Math.floorMod(
                     ChronoUnit.DAYS.between(initialDate, date), CAPACITY_PROFILE.length);
             capacityByDate.putIfAbsent(date, CAPACITY_PROFILE[profileIndex]);
         }

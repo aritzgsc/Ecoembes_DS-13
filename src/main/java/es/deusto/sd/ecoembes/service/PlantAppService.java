@@ -1,70 +1,65 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
 
 import java.time.LocalDate;
 import java.util.List;
-
 import org.springframework.stereotype.Service;
-
+import es.deusto.sd.ecoembes.dao.PlantCapacityDAO;
+import es.deusto.sd.ecoembes.dao.RecyclingPlantDAO;
+import es.deusto.sd.ecoembes.domain.PlantCapacityRecord;
 import es.deusto.sd.ecoembes.domain.RecyclingPlant;
 import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.NotFoundException;
+import es.deusto.sd.ecoembes.external.PlantAssignmentNotice;
 import es.deusto.sd.ecoembes.external.RecyclingPlantGateway;
 
-/** Consulta plantas externas simuladas y conserva sus capacidades conocidas. */
+/** Consulta la planta y conserva en disco la última capacidad declarada para cada fecha. */
 @Service
 public class PlantAppService {
 
+    private final RecyclingPlantDAO plantDao;
+    private final PlantCapacityDAO capacityDao;
     private final List<RecyclingPlantGateway> gateways;
-    private final List<RecyclingPlant> plants;
 
-    /** Spring inyecta aquí los componentes que implementan RecyclingPlantGateway. */
-    public PlantAppService(List<RecyclingPlantGateway> gateways) {
+    public PlantAppService(RecyclingPlantDAO plantDao, PlantCapacityDAO capacityDao,
+            List<RecyclingPlantGateway> gateways) {
+        this.plantDao = plantDao;
+        this.capacityDao = capacityDao;
         this.gateways = List.copyOf(gateways);
-        this.plants = this.gateways.stream()
-                .map(gateway -> new RecyclingPlant(gateway.getPlantId(), gateway.getPlantName()))
-                .toList();
     }
 
-    /** Lista las plantas configuradas. */
     public List<RecyclingPlant> getPlants() {
-        return plants;
+        return plantDao.findAllByOrderByIdDesc();
     }
 
-    /** Obtiene una planta o informa de que no existe. */
     public RecyclingPlant getPlant(String plantId) {
-        return plants.stream()
-                .filter(plant -> plant.getId().equals(plantId))
-                .findFirst()
+        return plantDao.findById(plantId)
                 .orElseThrow(() -> new NotFoundException("No existe la planta: " + plantId));
     }
 
-    /** Consulta las toneladas totales para los diez días permitidos y registra el dato. */
-    public double getTotalCapacity(String plantId, LocalDate date) {
-        RecyclingPlant plant = getPlant(plantId); // Primero se comprueba la existencia (404).
-
+    public synchronized double getTotalCapacity(String plantId, LocalDate date) {
+        RecyclingPlant plant = getPlant(plantId);
         LocalDate today = LocalDate.now();
         if (date == null || date.isBefore(today) || date.isAfter(today.plusDays(9))) {
             throw new BadRequestException("La fecha debe estar entre hoy y los próximos nueve días.");
         }
 
-        double totalTons = gateways.stream()
-                .filter(gateway -> gateway.getPlantId().equals(plantId))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException("No existe la planta: " + plantId))
-                .getCapacity(date);
-
-        // Un registro por fecha. Los registros de fechas pasadas NO se eliminan.
-        plant.recordCapacity(date, totalTons);
+        double totalTons = gatewayFor(plantId).getCapacity(date);
+        PlantCapacityRecord record = capacityDao.findByPlant_IdAndDate(plantId, date)
+                .orElseGet(() -> new PlantCapacityRecord(plant, date, totalTons));
+        record.updateTotal(totalTons);
+        capacityDao.saveAndFlush(record);
         return totalTons;
     }
 
-    /** Notifica la asignación a la planta indicada (simulada en P1). */
-    public void notifyAssignment(String plantId, LocalDate date, int containerCount, int packageCount) {
-        getPlant(plantId);
-        gateways.stream()
+    public void notifyAssignment(String plantId, PlantAssignmentNotice notice) {
+        gatewayFor(plantId).notifyAssignment(notice);
+    }
+
+    private RecyclingPlantGateway gatewayFor(String plantId) {
+        return gateways.stream()
                 .filter(gateway -> gateway.getPlantId().equals(plantId))
                 .findFirst()
-                .orElseThrow(() -> new NotFoundException("No existe la planta: " + plantId))
-                .notifyAssignment(date, containerCount, packageCount);
+                .orElseThrow(() -> new NotFoundException("No existe un gateway para la planta: " + plantId));
     }
 }

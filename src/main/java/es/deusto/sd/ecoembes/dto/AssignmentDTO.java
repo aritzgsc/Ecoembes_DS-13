@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.dto;
 
 import java.time.LocalDate;
@@ -9,7 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Datos de una asignación para devolver al cliente de la API. */
 @Schema(description = "Asignación aceptada con una instantánea de la carga y sus datos de auditoría.")
 public record AssignmentDTO(
-        @Schema(description = "Identificador secuencial en memoria; se reinicia con el servidor.", example = "1")
+        @Schema(description = "Identificador persistente generado por H2.", example = "1")
         long id,
         @Schema(description = "Identificador de la planta destinataria.", example = "PLASSB")
         String plantId,

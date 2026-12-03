@@ -1,7 +1,7 @@
-// Adaptación del Prototipo 2 preparada con ayuda de ChatGPT.
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.service;
 
-import es.deusto.sd.ecoembes.support.PartialPersistenceFixture;
+import es.deusto.sd.ecoembes.support.EcoembesTestFixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,7 +28,7 @@ class ContainerAppServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PartialPersistenceFixture().containers();
+        service = new EcoembesTestFixture().containers();
     }
 
     @Test
