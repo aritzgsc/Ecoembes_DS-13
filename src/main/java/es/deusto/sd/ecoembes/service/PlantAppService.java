@@ -39,10 +39,7 @@ public class PlantAppService {
 
     public synchronized double getTotalCapacity(String plantId, LocalDate date) {
         RecyclingPlant plant = getPlant(plantId);
-        LocalDate today = LocalDate.now();
-        if (date == null || date.isBefore(today) || date.isAfter(today.plusDays(9))) {
-            throw new BadRequestException("La fecha debe estar entre hoy y los próximos nueve días.");
-        }
+        validateCapacityDate(date);
 
         double totalTons = gatewayFactory.getGateway(plantId).getCapacity(date);
         PlantCapacityRecord record = capacityDao.findByPlant_IdAndDate(plantId, date)
@@ -54,6 +51,15 @@ public class PlantAppService {
 
     public void notifyAssignment(String plantId, PlantAssignmentNotice notice) {
         gatewayFactory.getGateway(plantId).notifyAssignment(notice);
+    }
+
+
+    /** Comprueba la ventana de diez días sin consultar la planta. */
+    static void validateCapacityDate(LocalDate date) {
+        LocalDate today = LocalDate.now();
+        if (date == null || date.isBefore(today) || date.isAfter(today.plusDays(9))) {
+            throw new BadRequestException("La fecha debe estar entre hoy y los próximos nueve días.");
+        }
     }
 
 }

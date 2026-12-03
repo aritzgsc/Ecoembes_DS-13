@@ -37,7 +37,7 @@ public class AssignmentAppService {
             List<String> containerIds) {
         // 1. Planta y fecha: primero 404 de planta, después 400 de fecha.
         RecyclingPlant plant = plantAppService.getPlant(plantId);
-        double totalCapacity = plantAppService.getTotalCapacity(plantId, date);
+        PlantAppService.validateCapacityDate(date);
 
         // 2. La petición debe contener una lista de ids no vacía y sin repetidos.
         if (containerIds == null || containerIds.isEmpty()
@@ -76,6 +76,7 @@ public class AssignmentAppService {
         }
 
         // 6. La capacidad disponible descuenta asignaciones previas a esa planta y fecha.
+        double totalCapacity = plantAppService.getTotalCapacity(plantId, date);
         double available = totalCapacity - getAssignedTons(plantId, date);
         if (totalTons > available + 1e-9) {
             throw new ConflictException("La planta no tiene capacidad suficiente para la asignación.");
