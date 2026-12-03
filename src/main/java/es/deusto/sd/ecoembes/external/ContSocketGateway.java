@@ -1,53 +1,85 @@
 // Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.external;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import es.deusto.sd.ecoembes.exception.PlantCommunicationException;
 
-
-/** Simula la planta ContSocket para las comprobaciones aisladas. */
+/** Adapta el contrato común a una petición y una respuesta por conexión TCP. */
 public class ContSocketGateway implements RecyclingPlantGateway {
 
-    private static final double[] CAPACITY_PROFILE = {
-            0.30, 0.30, 0.25, 0.35, 0.40, 0.45, 0.30, 0.20, 0.25, 0.30
-    };
+    private final String host;
+    private final int port;
+    private final int timeoutMillis;
 
-    private final LocalDate initialDate;
-    private final Map<LocalDate, Double> capacityByDate = new LinkedHashMap<>();
-
-    public ContSocketGateway(String host, int port, java.time.Duration timeout) {
-        initialDate = LocalDate.now();
-        synchronizeWindow(initialDate);
+    public ContSocketGateway(String host, int port, Duration timeout) {
+        this.host = host;
+        this.port = port;
+        this.timeoutMillis = Math.toIntExact(timeout.toMillis());
     }
 
-    /** Devuelve la capacidad declarada en toneladas para una fecha de la ventana. */
     @Override
-    public synchronized double getCapacity(LocalDate date) {
-        synchronizeWindow(LocalDate.now());
-        Double capacity = capacityByDate.get(date);
-        if (capacity == null) {
-            throw new IllegalArgumentException("No hay capacidad para la fecha solicitada: " + date);
+    public double getCapacity(LocalDate date) {
+        String[] parts = exchange("CAPACITY|" + date).split("\\|", -1);
+        if (parts.length != 3 || !parts[0].equals("OK") || !parts[1].equals(date.toString())) {
+            throw new PlantCommunicationException("Respuesta de capacidad no válida de ContSocket.");
         }
-        return capacity;
+        try {
+            double tons = Double.parseDouble(parts[2]);
+            if (!Double.isFinite(tons) || tons < 0) {
+                throw new PlantCommunicationException("Capacidad no válida de ContSocket.");
+            }
+            return tons;
+        } catch (NumberFormatException exception) {
+            throw new PlantCommunicationException("ContSocket devolvió una capacidad no numérica.", exception);
+        }
     }
 
-    /** En P1 solo registra la notificación; en P2 se enviará por sockets. */
     @Override
     public void notifyAssignment(PlantAssignmentNotice notice) {
-        System.out.printf("[ContSocket - simulado] %s: %d contenedores, %d envases%n",
-                notice.date(), notice.containerCount(), notice.packageCount());
+        String request = "ASSIGNMENT|" + notice.assignmentId() + "|" + notice.date() + "|"
+                + notice.containerCount() + "|" + notice.packageCount();
+        if (!exchange(request).equals("OK|" + notice.assignmentId())) {
+            throw new PlantCommunicationException("ContSocket no confirmó la notificación de asignación.");
+        }
     }
 
-    /** Desplaza la ventana conservando las capacidades ya anunciadas para cada fecha. */
-    private void synchronizeWindow(LocalDate today) {
-        capacityByDate.keySet().removeIf(date -> date.isBefore(today));
-        for (int day = 0; day < 10; day++) {
-            LocalDate date = today.plusDays(day);
-            int profileIndex = Math.floorMod(
-                    ChronoUnit.DAYS.between(initialDate, date), CAPACITY_PROFILE.length);
-            capacityByDate.putIfAbsent(date, CAPACITY_PROFILE[profileIndex]);
+    private String exchange(String message) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), timeoutMillis);
+            socket.setSoTimeout(timeoutMillis);
+            var writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            var reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            writer.write(message);
+            writer.write('\n');
+            writer.flush();
+            return readLine(reader);
+        } catch (IOException exception) {
+            throw new PlantCommunicationException("No se pudo comunicar con ContSocket.", exception);
         }
+    }
+
+    private String readLine(BufferedReader reader) throws IOException {
+        var line = new StringBuilder();
+        for (int c; (c = reader.read()) != -1;) {
+            if (c == '\n') {
+                return line.toString();
+            }
+            if (line.length() == 512) {
+                throw new IOException("Respuesta TCP demasiado larga.");
+            }
+            if (c != '\r') {
+                line.append((char) c);
+            }
+        }
+        throw new IOException("Respuesta TCP incompleta.");
     }
 }
