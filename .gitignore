@@ -1,4 +1,3 @@
-
 ### SPRING BOOT ###
 HELP.md
 
@@ -44,3 +43,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Salidas y bases locales de P2
+**/data/
+**/*.mv.db
+**/*.trace.db
+**/*.log

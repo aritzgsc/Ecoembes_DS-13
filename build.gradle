@@ -1,3 +1,4 @@
+// Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.1.2'
@@ -5,7 +6,7 @@ plugins {
 }
 
 group = 'es.deusto.sd'
-version = '0.0.1-SNAPSHOT'
+version = '2.0.0-SNAPSHOT'
 
 java {
 	toolchain {
@@ -18,12 +19,15 @@ repositories {
 }
 
 dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	runtimeOnly 'com.h2database:h2'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
 	implementation 'org.springframework.security:spring-security-crypto'
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.mockito:mockito-core'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
