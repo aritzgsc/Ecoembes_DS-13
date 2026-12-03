@@ -24,12 +24,10 @@ public class TestPlasSBGateway implements RecyclingPlantGateway {
         synchronizeWindow(initialDate);
     }
 
-    @Override
     public String getPlantId() {
         return "PLASSB";
     }
 
-    @Override
     public String getPlantName() {
         return "PlasSB Ltd.";
     }

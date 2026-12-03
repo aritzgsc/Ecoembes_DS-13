@@ -263,7 +263,7 @@ public class EcoembesFacade {
 
     /** 10. Delega toda la validación y registro de la asignación al servicio. */
     @PostMapping("/plants/{plantId}/assignments")
-    @Operation(summary = "Asignar contenedores a una planta", description = "Asignación todo-o-nada para hoy o los nueve días siguientes. La selección debe ser no vacía, sin IDs repetidos y con lecturas disponibles. Un contenedor solo puede asignarse una vez por fecha, incluso entre plantas. La carga usa la última lectura y 0,03 kg por envase; la notificación del hito de persistencia aún se simula.")
+    @Operation(summary = "Asignar contenedores a una planta", description = "Asignación todo-o-nada para hoy o los nueve días siguientes. La selección debe ser no vacía, sin IDs repetidos y con lecturas disponibles. Un contenedor solo puede asignarse una vez por fecha, incluso entre plantas. La carga usa la última lectura y 0,03 kg por envase; la notificación a la planta queda programada al guardar.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Asignación registrada",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = AssignmentDTO.class))),

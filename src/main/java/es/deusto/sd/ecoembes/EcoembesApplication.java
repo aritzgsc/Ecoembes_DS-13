@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.info.Info;
 @OpenAPIDefinition(info = @Info(
         title = "API Servidor Ecoembes",
         version = "2.0",
-        description = "Versión incremental con H2. Sesiones en memoria y plantas simuladas."))
+        description = "Once operaciones REST. Datos de negocio en H2, sesiones en memoria y plantas externas integradas."))
 public class EcoembesApplication {
 
     public static void main(String[] args) {

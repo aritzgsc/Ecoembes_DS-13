@@ -24,12 +24,10 @@ public class TestContSocketGateway implements RecyclingPlantGateway {
         synchronizeWindow(initialDate);
     }
 
-    @Override
     public String getPlantId() {
         return "CONTSOCKET";
     }
 
-    @Override
     public String getPlantName() {
         return "ContSocket Ltd.";
     }

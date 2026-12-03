@@ -11,7 +11,7 @@ import es.deusto.sd.ecoembes.domain.RecyclingPlant;
 import es.deusto.sd.ecoembes.exception.BadRequestException;
 import es.deusto.sd.ecoembes.exception.NotFoundException;
 import es.deusto.sd.ecoembes.external.PlantAssignmentNotice;
-import es.deusto.sd.ecoembes.external.RecyclingPlantGateway;
+import es.deusto.sd.ecoembes.external.RecyclingPlantGatewayFactory;
 
 /** Consulta la planta y conserva en disco la última capacidad declarada para cada fecha. */
 @Service
@@ -19,13 +19,13 @@ public class PlantAppService {
 
     private final RecyclingPlantDAO plantDao;
     private final PlantCapacityDAO capacityDao;
-    private final List<RecyclingPlantGateway> gateways;
+    private final RecyclingPlantGatewayFactory gatewayFactory;
 
     public PlantAppService(RecyclingPlantDAO plantDao, PlantCapacityDAO capacityDao,
-            List<RecyclingPlantGateway> gateways) {
+            RecyclingPlantGatewayFactory gatewayFactory) {
         this.plantDao = plantDao;
         this.capacityDao = capacityDao;
-        this.gateways = List.copyOf(gateways);
+        this.gatewayFactory = gatewayFactory;
     }
 
     public List<RecyclingPlant> getPlants() {
@@ -44,7 +44,7 @@ public class PlantAppService {
             throw new BadRequestException("La fecha debe estar entre hoy y los próximos nueve días.");
         }
 
-        double totalTons = gatewayFor(plantId).getCapacity(date);
+        double totalTons = gatewayFactory.getGateway(plantId).getCapacity(date);
         PlantCapacityRecord record = capacityDao.findByPlant_IdAndDate(plantId, date)
                 .orElseGet(() -> new PlantCapacityRecord(plant, date, totalTons));
         record.updateTotal(totalTons);
@@ -53,13 +53,7 @@ public class PlantAppService {
     }
 
     public void notifyAssignment(String plantId, PlantAssignmentNotice notice) {
-        gatewayFor(plantId).notifyAssignment(notice);
+        gatewayFactory.getGateway(plantId).notifyAssignment(notice);
     }
 
-    private RecyclingPlantGateway gatewayFor(String plantId) {
-        return gateways.stream()
-                .filter(gateway -> gateway.getPlantId().equals(plantId))
-                .findFirst()
-                .orElseThrow(() -> new NotFoundException("No existe un gateway para la planta: " + plantId));
-    }
 }

@@ -1,65 +1,58 @@
 // Adaptación para el Prototipo 2 generada con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.external;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import es.deusto.sd.ecoembes.exception.PlantCommunicationException;
 
-import org.springframework.stereotype.Component;
-
-/** Simula la planta PlasSB para las comprobaciones aisladas. */
-@Component
+/** Adapta el contrato común a la API HTTP/JSON de PlasSB. */
 public class PlasSBGateway implements RecyclingPlantGateway {
 
-    private static final double[] CAPACITY_PROFILE = {
-            0.40, 0.35, 0.50, 0.45, 0.30, 0.20, 0.00, 0.40, 0.45, 0.50
-    };
+    private final RestClient client;
 
-    private final LocalDate initialDate;
-    private final Map<LocalDate, Double> capacityByDate = new LinkedHashMap<>();
-
-    public PlasSBGateway() {
-        initialDate = LocalDate.now();
-        synchronizeWindow(initialDate);
+    public PlasSBGateway(String baseUrl, Duration timeout) {
+        HttpClient http = HttpClient.newBuilder().connectTimeout(timeout).build();
+        var requestFactory = new JdkClientHttpRequestFactory(http);
+        requestFactory.setReadTimeout(timeout);
+        this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 
     @Override
-    public String getPlantId() {
-        return "PLASSB";
-    }
-
-    @Override
-    public String getPlantName() {
-        return "PlasSB Ltd.";
-    }
-
-    /** Devuelve la capacidad declarada en toneladas para una fecha de la ventana. */
-    @Override
-    public synchronized double getCapacity(LocalDate date) {
-        synchronizeWindow(LocalDate.now());
-        Double capacity = capacityByDate.get(date);
-        if (capacity == null) {
-            throw new IllegalArgumentException("No hay capacidad para la fecha solicitada: " + date);
+    public double getCapacity(LocalDate date) {
+        try {
+            CapacityResponse response = client.get()
+                    .uri("/api/capacity/{date}", date)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .retrieve().body(CapacityResponse.class);
+            if (response == null || !date.equals(response.date()) || response.totalTons() == null
+                    || !Double.isFinite(response.totalTons()) || response.totalTons() < 0) {
+                throw new PlantCommunicationException("Respuesta de capacidad no válida de PlasSB.");
+            }
+            return response.totalTons();
+        } catch (RestClientException exception) {
+            throw new PlantCommunicationException("No se pudo consultar la capacidad de PlasSB.", exception);
         }
-        return capacity;
     }
 
-    /** En P1 solo registra la notificación; en P2 se enviará por HTTP. */
     @Override
     public void notifyAssignment(PlantAssignmentNotice notice) {
-        System.out.printf("[PlasSB - simulado] %s: %d contenedores, %d envases%n",
-                notice.date(), notice.containerCount(), notice.packageCount());
+        try {
+            var response = client.post().uri("/api/assignments")
+                    .contentType(MediaType.APPLICATION_JSON).body(notice)
+                    .retrieve().toBodilessEntity();
+            if (response.getStatusCode().value() != 204) {
+                throw new PlantCommunicationException("Confirmación no válida de PlasSB.");
+            }
+        } catch (RestClientException exception) {
+            throw new PlantCommunicationException("PlasSB no confirmó la notificación de asignación.", exception);
+        }
     }
 
-    /** Desplaza la ventana conservando las capacidades ya anunciadas para cada fecha. */
-    private void synchronizeWindow(LocalDate today) {
-        capacityByDate.keySet().removeIf(date -> date.isBefore(today));
-        for (int day = 0; day < 10; day++) {
-            LocalDate date = today.plusDays(day);
-            int profileIndex = Math.floorMod(
-                    ChronoUnit.DAYS.between(initialDate, date), CAPACITY_PROFILE.length);
-            capacityByDate.putIfAbsent(date, CAPACITY_PROFILE[profileIndex]);
-        }
+    public record CapacityResponse(LocalDate date, Double totalTons) {
     }
 }

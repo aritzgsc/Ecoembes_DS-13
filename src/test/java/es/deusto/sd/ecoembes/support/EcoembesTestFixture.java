@@ -30,6 +30,7 @@ import es.deusto.sd.ecoembes.domain.Employee;
 import es.deusto.sd.ecoembes.domain.PlantCapacityRecord;
 import es.deusto.sd.ecoembes.domain.RecyclingPlant;
 import es.deusto.sd.ecoembes.external.RecyclingPlantGateway;
+import es.deusto.sd.ecoembes.external.RecyclingPlantGatewayFactory;
 import es.deusto.sd.ecoembes.service.AssignmentAppService;
 import es.deusto.sd.ecoembes.service.AuthAppService;
 import es.deusto.sd.ecoembes.service.ContainerAppService;
@@ -142,7 +143,11 @@ public class EcoembesTestFixture {
     }
 
     public PlantAppService plants(Map<String, RecyclingPlantGateway> gateways) {
-        return new PlantAppService(plants, capacities, List.copyOf(gateways.values()));
+        RecyclingPlantGatewayFactory factory = mock(RecyclingPlantGatewayFactory.class);
+        gateways.forEach((id, gateway) -> when(factory.getGateway(id)).thenReturn(gateway));
+        when(factory.getGateway("NO-EXISTE")).thenThrow(
+                new es.deusto.sd.ecoembes.exception.NotFoundException("Planta de prueba inexistente."));
+        return new PlantAppService(plants, capacities, factory);
     }
 
     public AssignmentAppService assignments(ContainerAppService containerService, PlantAppService plantService) {

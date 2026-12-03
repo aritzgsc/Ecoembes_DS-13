@@ -182,12 +182,10 @@ class PlantAppServiceTest {
     private static class FakeGateway implements RecyclingPlantGateway {
         private int capacityCalls;
 
-        @Override
         public String getPlantId() {
             return "FAKE";
         }
 
-        @Override
         public String getPlantName() {
             return "Planta de prueba";
         }

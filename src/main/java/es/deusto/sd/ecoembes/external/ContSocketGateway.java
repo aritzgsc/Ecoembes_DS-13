@@ -6,10 +6,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.springframework.stereotype.Component;
 
 /** Simula la planta ContSocket para las comprobaciones aisladas. */
-@Component
 public class ContSocketGateway implements RecyclingPlantGateway {
 
     private static final double[] CAPACITY_PROFILE = {
@@ -19,19 +17,9 @@ public class ContSocketGateway implements RecyclingPlantGateway {
     private final LocalDate initialDate;
     private final Map<LocalDate, Double> capacityByDate = new LinkedHashMap<>();
 
-    public ContSocketGateway() {
+    public ContSocketGateway(String host, int port, java.time.Duration timeout) {
         initialDate = LocalDate.now();
         synchronizeWindow(initialDate);
-    }
-
-    @Override
-    public String getPlantId() {
-        return "CONTSOCKET";
-    }
-
-    @Override
-    public String getPlantName() {
-        return "ContSocket Ltd.";
     }
 
     /** Devuelve la capacidad declarada en toneladas para una fecha de la ventana. */

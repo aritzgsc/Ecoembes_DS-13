@@ -198,12 +198,10 @@ class AssignmentAppServiceTest {
             this.capacity = capacity;
         }
 
-        @Override
         public String getPlantId() {
             return id;
         }
 
-        @Override
         public String getPlantName() {
             return name;
         }
