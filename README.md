@@ -148,7 +148,7 @@ Push-Location contsocket
 Pop-Location
 ```
 
-Las pruebas JUnit de Ecoembes incluyen los casos de P1 adaptados a la persistencia, comprobaciones JPA y validación del orden de las operaciones de asignación. El informe se genera en `build/reports/tests/test/index.html`.
+Las pruebas JUnit de Ecoembes incluyen los casos de P1 adaptados a la persistencia, comprobaciones JPA, validación del orden de las operaciones de asignación y recuperación de notificaciones pendientes tras un fallo de comunicación. El informe se genera en `build/reports/tests/test/index.html`.
 
 Con los tres servidores arrancados y bases de demostración, ejecutar desde la raíz:
 
@@ -158,7 +158,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\docs\validacion\Valida
 
 El [script de P2](docs/validacion/Validar-P2.ps1) comprueba autenticación, lecturas, consultas, comunicación con las dos plantas, asignaciones e idempotencia. Crea datos nuevos y modifica las bases locales; necesita capacidad disponible en ContSocket para la fecha de ejecución. La recepción de la asignación se contrasta con su identificador en la consola de ContSocket.
 
-En Windows PowerShell 5.1, los scripts UTF-8 sin BOM pueden mostrar caracteres acentuados incorrectamente. PowerShell 7 (`pwsh`) permite ejecutar el mismo script con interpretación UTF-8.
+El script se distribuye con codificación UTF-8 con BOM para conservar los caracteres acentuados también en Windows PowerShell 5.1.
 
 La [batería HTTP de P1](docs/validacion/validar_api.mjs) se conserva como referencia histórica. Fue diseñada para el estado inicial en memoria de P1 y no debe considerarse una prueba de integración de P2 sin adaptación.
 

@@ -1,4 +1,4 @@
-# Script de validación de P2 generado con ayuda de ChatGPT.
+﻿# Script de validación de P2 generado con ayuda de ChatGPT.
 # Lanza desde PowerShell con los tres servicios en ejecución y bases de demostración.
 param(
     [string]$Eco = 'http://127.0.0.1:8080',

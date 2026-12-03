@@ -35,7 +35,10 @@ public class AssignmentAppService {
     /** Valida capacidad, lecturas y duplicados antes de guardar. */
     public synchronized Assignment assignContainers(Employee by, String plantId, LocalDate date,
             List<String> containerIds) {
-        // 1. Planta y fecha: primero 404 de planta, después 400 de fecha.
+        if (date == null) {
+            throw new BadRequestException("La fecha de asignación es obligatoria.");
+        }
+        // 1. Para una fecha presente, se valida la planta antes de comprobar la ventana.
         RecyclingPlant plant = plantAppService.getPlant(plantId);
         PlantAppService.validateCapacityDate(date);
 

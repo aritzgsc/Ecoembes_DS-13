@@ -135,12 +135,21 @@ class AssignmentAppServiceTest {
     }
 
     @Test
+    void plantaInexistenteConFechaValidaDevuelveNotFound() {
+        RecordingGateway gateway = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
+        AssignmentAppService app = withGateways(Map.of("PLASSB", gateway));
+
+        assertThrows(NotFoundException.class, () -> app.assignContainers(
+                ana, "NO-EXISTE", today, List.of("CONT-001")));
+    }
+
+    @Test
     void prioridadDePlantaFechaYExistenciaDeContenedores() {
         RecordingGateway gateway = new RecordingGateway("PLASSB", "PlasSB Ltd.", 0.40);
         AssignmentAppService app = withGateways(Map.of("PLASSB", gateway));
 
-        // Una planta inexistente da 404 antes de examinar una fecha inválida.
-        assertThrows(NotFoundException.class, () -> app.assignContainers(
+        // La fecha es obligatoria incluso cuando la planta no existe.
+        assertThrows(BadRequestException.class, () -> app.assignContainers(
                 ana, "NO-EXISTE", null, List.of("CONT-001")));
         assertThrows(BadRequestException.class, () -> app.assignContainers(
                 ana, "PLASSB", null, List.of("CONT-001")));

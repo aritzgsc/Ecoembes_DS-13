@@ -3,6 +3,7 @@ package es.deusto.sd.ecoembes.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,8 @@ public class AssignmentNotificationService {
                         new PlantAssignmentNotice(assignment.getId(), assignment.getDate(),
                                 assignment.getContainers().size(), assignment.getTotalPackages()));
                 assignmentDao.markNotified(assignment.getId());
-            } catch (PlantCommunicationException exception) {
+                LOG.info("Aviso de asignación {} confirmado por {}", assignment.getId(), assignment.getPlant().getId());
+            } catch (PlantCommunicationException | TransientDataAccessException exception) {
                 LOG.warn("Asignación {} pendiente de notificar: {}", assignment.getId(), exception.getMessage());
             }
         }

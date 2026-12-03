@@ -91,7 +91,7 @@ La capacidad disponible se calcula restando las toneladas ya asignadas para esa 
 
 ### Asignaciones y auditoría
 
-La asignación se procesa como una operación completa. Antes de consultar la planta externa, se comprueban su existencia, la fecha, la selección de identificadores, la existencia de los contenedores, los duplicados para esa fecha y la disponibilidad de lecturas. Solo entonces se consulta la capacidad y se comprueba que la carga estimada cabe en la planta.
+La asignación se procesa como una operación completa. Antes de consultar la planta externa, se comprueba primero que la fecha esté presente, después la existencia de la planta, la ventana temporal, la selección de identificadores, la existencia de los contenedores, los duplicados para esa fecha y la disponibilidad de lecturas. Solo entonces se consulta la capacidad y se comprueba que la carga estimada cabe en la planta.
 
 Se mantiene la equivalencia del prototipo de **0,03 kg por envase**. Un contenedor no puede asignarse dos veces para la misma fecha, ni siquiera a plantas diferentes. Si la operación es aceptada, se guarda una asignación con el empleado responsable y los totales calculados.
 
@@ -172,7 +172,7 @@ Los valores de capacidad son ilustrativos; el perfil real depende de la fecha. `
 | Comprobaciones manuales | Reiniciar servidores, contrastar registros H2, simular caídas y comprobar notificaciones. | Procedimiento de ejecución del [README](../README.md#ejecución-local). |
 | Swagger UI | Explorar las once operaciones de Ecoembes y las dos de PlasSB. | [Ecoembes](http://localhost:8080/swagger-ui/index.html) · [PlasSB](http://localhost:8081/swagger-ui/index.html) |
 
-Las pruebas de persistencia de Ecoembes utilizan una base H2 de prueba independiente. El script de integración de esta revisión utiliza los procesos locales ya iniciados y modifica sus datos de demostración. La memoria final recogerá los resultados efectivamente observados, las capturas y los modelos UML actualizados; los resultados históricos de P1 no se presentan como resultados de P2.
+Las pruebas de persistencia de Ecoembes utilizan una base H2 de prueba independiente. El script de integración utiliza los tres procesos locales ya iniciados y modifica sus datos de demostración. Las comprobaciones de reinicio y caída de los servidores se realizan de forma manual como complemento de las pruebas automatizadas. Las pruebas JUnit incluyen la recuperación de una notificación pendiente tras un fallo de comunicación. La memoria final recogerá los resultados efectivamente observados, las capturas y los modelos UML actualizados; los resultados históricos de P1 no se presentan como resultados de P2.
 
 ---
 
