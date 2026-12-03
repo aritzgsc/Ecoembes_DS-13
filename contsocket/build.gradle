@@ -1,0 +1,17 @@
+// Código para el Prototipo 2 generado con ayuda de ChatGPT.
+plugins {
+    id 'application'
+}
+
+group = 'es.deusto.sd'
+version = '2.0.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'es.deusto.sd.contsocket.ContSocketApplication'
+}
