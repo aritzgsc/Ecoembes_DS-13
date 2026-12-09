@@ -25,7 +25,9 @@ P2 conserva los tres tipos de participantes de P1: personal de Ecoembes, sensore
 
 ### Servidor Ecoembes
 
-El servidor conserva su estructura por responsabilidades. Se incorpora el paquete `dao` y se amplían los servicios de aplicación y las integraciones.
+Los tres servidores son proyectos Gradle independientes en `ecoembes/`, `plassb/` y `contsocket/`, cada uno con su propio Gradle Wrapper. Las instrucciones de compilación, arranque e importación en Eclipse están en el [README](../README.md#ejecución-local).
+
+El servidor Ecoembes conserva su estructura por responsabilidades. Se incorpora el paquete `dao` y se amplían los servicios de aplicación y las integraciones.
 
 | Paquete | Responsabilidad | Componentes del diseño |
 | --- | --- | --- |
@@ -85,7 +87,7 @@ Se admite una lectura por contenedor y día. El histórico público conserva el 
 
 La consulta se limita a diez días: hoy y los nueve siguientes. El servicio comprueba la planta y la fecha, solicita la capacidad al gateway correspondiente y guarda o actualiza el registro de esa planta y fecha solo tras una respuesta externa correcta.
 
-El diagrama de secuencia detallado de esta consulta se incorporará con la documentación final de P2, mediante la exportación de Visual Paradigm.
+El diagrama de secuencia detallado de esta consulta está disponible en [SVG](diagramas/svg/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.svg) y [PNG](diagramas/png/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.png), y se incluye en la [memoria de P2](entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf). Las plantas externas se representan como cajas negras; se detalla la interacción dentro de Ecoembes.
 
 La capacidad disponible se calcula restando las toneladas ya asignadas para esa planta y fecha a la capacidad total declarada. Una capacidad total de cero es un resultado válido; una planta inaccesible produce un error de comunicación `502`, no una capacidad ficticia de cero. El histórico conserva registros anteriores, aunque sus fechas dejen de pertenecer a la ventana de consulta.
 
@@ -147,6 +149,8 @@ Los valores de capacidad son ilustrativos; el perfil real depende de la fecha. `
 
 ### Configuración
 
+Las propiedades de comunicación de Ecoembes se encuentran en `ecoembes/src/main/resources/application.properties`. PlasSB y ContSocket tienen sus propios archivos de configuración en los directorios `src/main/resources/` de sus respectivos proyectos.
+
 | Propiedad de Ecoembes | Valor por defecto |
 | --- | --- |
 | `ecoembes.plants.plassb.base-url` | `http://127.0.0.1:8081` |
@@ -158,7 +162,7 @@ Los valores de capacidad son ilustrativos; el perfil real depende de la fecha. `
 ## Decisiones de diseño y límites
 
 - **DAO y JPA:** separan el acceso a datos de los casos de uso y permiten conservar el estado sin introducir SQL en los servicios de aplicación.
-- **Gateway y Factory:** los servicios conocen un contrato común; la factoría selecciona y reutiliza la implementación correspondiente al identificador de planta. Cada gateway traduce las operaciones a su protocolo.
+- **Gateway y Factory:** `PlasSBGateway` y `ContSocketGateway` son componentes de Spring registrados con los nombres `PLASSB` y `CONTSOCKET`. Cada uno recibe por constructor, mediante `@Value`, las propiedades que necesita. `RecyclingPlantGatewayFactory` recibe por constructor un `Map<String, RecyclingPlantGateway>` con las implementaciones y conserva una copia no modificable. `getGateway(plantId)` selecciona la instancia existente o lanza `NotFoundException` si el identificador no está registrado. Spring crea los componentes; la factoría no crea nuevas instancias durante la consulta ni necesita conocer sus direcciones o puertos. Los servicios de aplicación dependen únicamente del contrato común y de la factoría, no del protocolo concreto.
 - **Concurrencia:** `AssignmentAppService` serializa el registro de asignaciones dentro de una instancia de Ecoembes. La persistencia protege la unicidad de las lecturas y del histórico por planta y fecha. No se ofrece la misma garantía con varias réplicas concurrentes.
 - **Perfiles de capacidad:** dependen de la fecha del calendario. La capacidad total no disminuye en las plantas por recibir un aviso; Ecoembes calcula las toneladas disponibles a partir de sus asignaciones.
 - **Alcance:** no se desarrolla todavía la interfaz gráfica de negocio de P3 ni la planificación operativa de rutas y camiones. Swagger se utiliza para explorar y probar las API REST.
@@ -167,12 +171,12 @@ Los valores de capacidad son ilustrativos; el perfil real depende de la fecha. `
 
 | Modalidad | Objetivo | Recurso |
 | --- | --- | --- |
-| JUnit | Regresión de P1, reglas funcionales, orden de validación y persistencia JPA. | `src/test/` |
+| JUnit | Regresión de P1, reglas funcionales, orden de validación y persistencia JPA. | `ecoembes/src/test/` |
 | Validación funcional | Recorrer los casos de uso mediante HTTP y comprobar ambos protocolos. | [Validar-P2.ps1](validacion/Validar-P2.ps1) |
 | Comprobaciones manuales | Reiniciar servidores, contrastar registros H2, simular caídas y comprobar notificaciones. | Procedimiento de ejecución del [README](../README.md#ejecución-local). |
 | Swagger UI | Explorar las once operaciones de Ecoembes y las dos de PlasSB. | [Ecoembes](http://localhost:8080/swagger-ui/index.html) · [PlasSB](http://localhost:8081/swagger-ui/index.html) |
 
-Las pruebas de persistencia de Ecoembes utilizan una base H2 de prueba independiente. El script de integración utiliza los tres procesos locales ya iniciados y modifica sus datos de demostración. Las comprobaciones de reinicio y caída de los servidores se realizan de forma manual como complemento de las pruebas automatizadas. Las pruebas JUnit incluyen la recuperación de una notificación pendiente tras un fallo de comunicación. La memoria final recogerá los resultados efectivamente observados, las capturas y los modelos UML actualizados; los resultados históricos de P1 no se presentan como resultados de P2.
+Las pruebas de persistencia de Ecoembes utilizan una base H2 de prueba independiente. El script de integración utiliza los tres procesos locales ya iniciados y modifica sus datos de demostración. Las comprobaciones de reinicio y caída de los servidores se realizan de forma manual como complemento de las pruebas automatizadas. Las pruebas JUnit incluyen la recuperación de una notificación pendiente tras un fallo de comunicación. La [memoria de P2](entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf) recoge las evidencias de las operaciones y la reflexión sobre el uso de IA. Las 15 capturas de la ejecución del 03/12/2026 se conservan por servidor: [Ecoembes](evidencias/ecoembes/) · [PlasSB](evidencias/plassb/) · [ContSocket](evidencias/contsocket/). Corresponden a una ejecución anterior al ajuste final de la factoría; los resultados históricos de P1 tampoco se presentan como resultados de P2.
 
 ---
 

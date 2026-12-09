@@ -27,21 +27,34 @@ Sustituir `dev-aritz` por el nombre de la rama de cada integrante. Si la rama ya
 ## Ciclo de trabajo
 
 1. Trabajar en la rama personal y revisar los cambios con `git status` y `git diff`.
-2. Antes de registrar un cambio, ejecutar:
+2. Antes de registrar un cambio, detener los servidores y ejecutar desde la raíz del repositorio la compilación de los tres proyectos independientes:
 
    ```powershell
-   .\gradlew.bat clean build
+   foreach ($proyecto in @('ecoembes', 'plassb', 'contsocket')) {
+       Push-Location $proyecto
+       try {
+           .\gradlew.bat clean build --no-daemon
+           if ($LASTEXITCODE -ne 0) {
+               throw "Error de compilacion o pruebas en $proyecto"
+           }
+       } finally {
+           Pop-Location
+       }
+   }
    ```
 
-   `build` ejecuta también la tarea de pruebas `test`. Los informes se generan en `build/reports/tests/test/index.html`.
+   `build` ejecuta también la tarea `test` en los proyectos que disponen de pruebas. Los informes se generan dentro de cada proyecto, por ejemplo `ecoembes/build/reports/tests/test/index.html`. Para validar la integración de P2, seguir las instrucciones de [README.md](README.md#pruebas-y-validación).
 
 3. Revisar los archivos que se van a incluir:
 
    ```powershell
-   git add .
+   git add -A
    git diff --cached --check
    git status
+   git diff --cached --stat
    ```
+
+   Comprobar que no se incluyen salidas de compilación, cachés de Gradle, metadatos de Eclipse ni bases H2 locales. Los tres Gradle Wrapper, el código, las propiedades, los diagramas y la documentación sí deben conservarse.
 
 4. Crear el commit con un mensaje descriptivo y subir la rama:
 
@@ -65,6 +78,12 @@ git merge origin/main
 ```
 
 Resolver con cuidado cualquier conflicto de integración antes de crear otro commit. No forzar cambios en ramas compartidas (`git push --force`).
+
+## Estructura del repositorio
+
+La raíz contiene `ecoembes/`, `plassb/`, `contsocket/`, `docs/` y los documentos generales. Cada carpeta de servidor es un proyecto Gradle independiente. Los comandos de Git se ejecutan desde la raíz del repositorio; los comandos de Gradle, desde el proyecto correspondiente.
+
+Si se trasladan archivos a otra carpeta, `git status` puede mostrarlos inicialmente como eliminados y nuevos. Tras `git add -A`, Git detecta los renombrados según el contenido. Revisar `git diff --cached --stat` antes de confirmar el commit.
 
 ## Convenciones de commits
 

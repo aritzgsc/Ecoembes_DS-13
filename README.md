@@ -9,7 +9,7 @@ El desarrollo se organiza en prototipos incrementales. El **Prototipo 1** establ
 
 [**Arquitectura de P2 y decisiones de diseño**](docs/P2-CAMBIOS.md) · [**Diagramas UML**](#diseño-uml) · [**API REST**](docs/ARCHITECTURE.md#api-rest) · [**Ejecución local**](#ejecución-local)
 
-> **Estado del Prototipo 2:** once operaciones REST en Ecoembes, dos operaciones REST en PlasSB y un protocolo TCP en ContSocket. La persistencia y las integraciones están incorporadas; las evidencias y la memoria definitiva de P2 se incorporarán al cerrar la entrega.
+> **Estado del Prototipo 2:** once operaciones REST en Ecoembes, dos operaciones REST en PlasSB y un protocolo TCP en ContSocket. La persistencia y las integraciones están incorporadas. La [memoria de P2](docs/entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf) y las evidencias de las ejecuciones se encuentran en `docs/`.
 >
 > **Referencia de P1:** en las ejecuciones registradas el 11/11/2026 se superaron 63 pruebas JUnit, 72 escenarios HTTP y 38 peticiones desde Swagger UI (39 capturas, incluida la vista general). [Consultar las evidencias de P1](docs/evidencias/swagger/README.md).
 
@@ -24,7 +24,7 @@ El Prototipo 2 mantiene y amplía las funcionalidades de P1:
 - **Gestión de plantas:** consulta real de capacidad mediante HTTP o TCP, con histórico persistente de las capacidades declaradas y cálculo de la capacidad disponible.
 - **Asignaciones y auditoría:** selección de contenedores, validación de capacidad, prevención de asignaciones duplicadas y registro persistente del empleado responsable.
 - **Notificaciones a las plantas:** entrega posterior al registro de la asignación, con confirmación y reintento de avisos pendientes.
-- **Integraciones extensibles:** una interfaz común y una factoría seleccionan el gateway correspondiente a cada planta, sin exponer los detalles de transporte a los servicios de aplicación.
+- **Integraciones extensibles:** los gateways son componentes de Spring con configuración propia; la factoría selecciona la instancia correspondiente al identificador de planta, sin exponer detalles de transporte a los servicios de aplicación.
 
 ## Arquitectura del sistema
 
@@ -51,19 +51,18 @@ La evolución de los paquetes, las reglas de persistencia y los contratos extern
 
 ## Diseño UML
 
-El diseño de partida de P1 se documentó con un diagrama de clases y cuatro diagramas de secuencia. **Todos los SVG se pueden visualizar directamente en la [documentación de arquitectura](docs/ARCHITECTURE.md#diagramas-uml)**, sin descargar archivos.
-
-El diagrama de clases actualizado y el diagrama de secuencia detallado de la consulta de capacidad de P2 se incorporarán con la memoria de esta entrega, mediante las exportaciones SVG y PNG de Visual Paradigm y sus modelos editables (.vpp).
+El diagrama de clases y el diagrama de secuencia SD-05 corresponden al diseño de P2. Los diagramas SD-01 a SD-04 se conservan como referencia de P1. **Los SVG se pueden visualizar directamente en la [documentación de arquitectura](docs/ARCHITECTURE.md#diagramas-uml)**, además de descargarse individualmente.
 
 | Diagrama | Visualización y archivos |
 | --- | --- |
-| **Diagrama de clases de P1** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagrama-de-clases) · [SVG](docs/diagramas/svg/Diagrama%20de%20Clases.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Clases.png) · [VPP](docs/visual-paradigm/Diagrama%20de%20Clases.vpp) |
+| **Diagrama de clases de P2** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagrama-de-clases) · [SVG](docs/diagramas/svg/Diagrama%20de%20Clases.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Clases.png) |
 | **SD-01 · Sesión y contenedores** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagramas-de-secuencia) · [SVG](docs/diagramas/svg/Diagrama%20de%20Secuencia%2001%20-%20Sesi%C3%B3n%2C%20alta%20y%20consulta%20de%20contenedores.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Secuencia%2001%20-%20Sesi%C3%B3n%2C%20alta%20y%20consulta%20de%20contenedores.png) · [VPP](docs/visual-paradigm/Diagrama%20de%20Secuencia%2001%20-%20Sesi%C3%B3n%2C%20alta%20y%20consulta%20de%20contenedores.vpp) |
 | **SD-02 · Capacidad y asignación** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagramas-de-secuencia) · [SVG](docs/diagramas/svg/Diagrama%20de%20Secuencia%2002%20-%20Capacidad%2C%20asignaci%C3%B3n%20y%20auditor%C3%ADa.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Secuencia%2002%20-%20Capacidad%2C%20asignaci%C3%B3n%20y%20auditor%C3%ADa.png) · [VPP](docs/visual-paradigm/Diagrama%20de%20Secuencia%2002%20-%20Capacidad%2C%20asignaci%C3%B3n%20y%20auditor%C3%ADa.vpp) |
 | **SD-03 · Cierre de sesión** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagramas-de-secuencia) · [SVG](docs/diagramas/svg/Diagrama%20de%20Secuencia%2003%20-%20Logout%20e%20invalidaci%C3%B3n%20del%20token.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Secuencia%2003%20-%20Logout%20e%20invalidaci%C3%B3n%20del%20token.png) · [VPP](docs/visual-paradigm/Diagrama%20de%20Secuencia%2003%20-%20Logout%20e%20invalidaci%C3%B3n%20del%20token.vpp) |
 | **SD-04 · Lectura de sensor** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#diagramas-de-secuencia) · [SVG](docs/diagramas/svg/Diagrama%20de%20Secuencia%2004%20-%20Registro%20de%20lectura%20del%20sensor.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Secuencia%2004%20-%20Registro%20de%20lectura%20del%20sensor.png) · [VPP](docs/visual-paradigm/Diagrama%20de%20Secuencia%2004%20-%20Registro%20de%20lectura%20del%20sensor.vpp) |
+| **SD-05 · Consulta de la capacidad de las plantas (P2)** | [Ver en ARCHITECTURE.md](docs/ARCHITECTURE.md#sd-05--consulta-de-capacidad-p2) · [SVG](docs/diagramas/svg/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.svg) · [PNG](docs/diagramas/png/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.png) |
 
-Los archivos fuente de Visual Paradigm se conservan en [`docs/visual-paradigm/`](docs/visual-paradigm/).
+Los modelos de Visual Paradigm se conservan en [`docs/visual-paradigm/`](docs/visual-paradigm/). Los modelos y las exportaciones deben corresponder a la misma revisión de cada diagrama.
 
 ## Tecnologías
 
@@ -83,82 +82,102 @@ Los archivos fuente de Visual Paradigm se conservan en [`docs/visual-paradigm/`]
 
 ## Ejecución local
 
-**Requisitos:** JDK 21 y conexión a Internet para la primera descarga de dependencias. No es necesario instalar Gradle por separado.
+**Requisitos:** JDK 21 y conexión a Internet para la primera descarga de Gradle y de las dependencias. No es necesario instalar Gradle por separado. Comprobar `java -version` y `javac -version`; configurar `JAVA_HOME` si es necesario.
 
-Arrancar cada servidor en una terminal independiente, desde la raíz del repositorio. Primero las plantas y después Ecoembes.
+La raíz del repositorio contiene tres proyectos Gradle independientes: `ecoembes/`, `plassb/` y `contsocket/`. No se ejecuta Gradle desde la raíz, ya que cada proyecto dispone de su propio `build.gradle`, `settings.gradle` y Gradle Wrapper.
 
-**Windows (PowerShell)**
+### Compilar y ejecutar las pruebas
 
-Terminal 1 · ContSocket:
+Con los servidores detenidos, abrir PowerShell en la raíz del repositorio y ejecutar:
+
+```powershell
+foreach ($proyecto in @('ecoembes', 'plassb', 'contsocket')) {
+    Push-Location $proyecto
+    try {
+        .\gradlew.bat clean build --no-daemon
+        if ($LASTEXITCODE -ne 0) {
+            throw "Error de compilacion o pruebas en $proyecto"
+        }
+    } finally {
+        Pop-Location
+    }
+}
+```
+
+La tarea `build` incluye `test`. Si un proyecto no contiene pruebas, Gradle puede mostrar `test NO-SOURCE`. Los informes JUnit de cada proyecto que disponga de pruebas se generan en su propio directorio `build/reports/tests/test/index.html`; por ejemplo, `ecoembes/build/reports/tests/test/index.html`.
+
+### Arrancar los tres servidores
+
+Abrir **tres terminales independientes**, cada una inicialmente en la raíz del repositorio. Arrancar primero las dos plantas y después Ecoembes. Mantener las terminales abiertas durante las pruebas.
+
+**Terminal 1 · ContSocket**
 
 ```powershell
 cd contsocket
 .\gradlew.bat run
 ```
 
-Terminal 2 · PlasSB:
+**Terminal 2 · PlasSB**
 
 ```powershell
 cd plassb
 .\gradlew.bat bootRun
 ```
 
-Terminal 3 · Ecoembes:
+**Terminal 3 · Ecoembes**
 
 ```powershell
+cd ecoembes
 .\gradlew.bat bootRun
 ```
 
-**Linux / macOS:** mismos directorios y tareas, utilizando `./gradlew` en lugar de `.\gradlew.bat`.
-
-Una vez iniciados los procesos:
+**Linux / macOS:** utilizar los mismos directorios y tareas, sustituyendo `.\gradlew.bat` por `./gradlew`. Si el archivo no tiene permiso de ejecución, aplicar `chmod +x gradlew` dentro del proyecto correspondiente.
 
 | Servicio | Dirección |
 | --- | --- |
-| Ecoembes · HTTP | http://localhost:8080 |
-| Ecoembes · Swagger UI | http://localhost:8080/swagger-ui/index.html |
-| Ecoembes · OpenAPI | http://localhost:8080/v3/api-docs |
-| PlasSB · HTTP | http://localhost:8081 |
-| PlasSB · Swagger UI | http://localhost:8081/swagger-ui/index.html |
-| PlasSB · OpenAPI | http://localhost:8081/v3/api-docs |
+| Ecoembes · HTTP | http://127.0.0.1:8080 |
+| Ecoembes · Swagger UI | [Abrir Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html) |
+| Ecoembes · OpenAPI | http://127.0.0.1:8080/v3/api-docs |
+| PlasSB · HTTP | http://127.0.0.1:8081 |
+| PlasSB · Swagger UI | [Abrir Swagger UI](http://127.0.0.1:8081/swagger-ui/index.html) |
+| PlasSB · OpenAPI | http://127.0.0.1:8081/v3/api-docs |
 | ContSocket · TCP | `127.0.0.1:8082` |
 
-> La ruta `/` de los servidores HTTP puede devolver `404` porque no existe una página de inicio. ContSocket no ofrece HTTP ni Swagger: se prueba con un cliente TCP.
+La ruta `/` de los servidores HTTP puede devolver `404` porque no existe una página de inicio. ContSocket no ofrece HTTP ni Swagger: se prueba con un cliente TCP.
 
-Las direcciones, los puertos y los parámetros de conexión se definen en los respectivos archivos `application.properties`. Por defecto, Ecoembes y PlasSB crean sus bases en `data/ecoembes.mv.db` y `plassb/data/plassb.mv.db`, respectivamente, si se ejecutan desde los directorios indicados.
+Para detener los servidores, pulsar `Ctrl+C` en cada terminal. Si es necesario detener un daemon de Gradle, ejecutar `.\gradlew.bat --stop` desde cualquiera de los proyectos.
 
-**Datos de demostración:** `ana.garcia@ecoembes.es` / `ana123` (cuenta ficticia local). La inicialización añade los ejemplos ausentes sin sobrescribir los datos existentes. Reiniciar ya no equivale a restablecer las bases de datos.
+### Importar en Eclipse
+
+Con Eclipse y el soporte de Gradle (Buildship), utilizar **File > Import > Gradle > Existing Gradle Project** tres veces, seleccionando `ecoembes/`, `plassb/` y `contsocket/` respectivamente. Configurar JDK 21 y el Gradle Wrapper de cada proyecto. No importar la raíz como un único proyecto Gradle. Se recomienda utilizar los comandos de las terminales anteriores para arrancar los servidores con el directorio de trabajo correcto.
+
+### Configuración y datos de demostración
+
+Cada servidor tiene su propio archivo `src/main/resources/application.properties` dentro de su carpeta. Los puertos por defecto son 8080, 8081 y 8082. En Ecoembes, cada gateway recibe sus parámetros mediante `@Value`; la factoría recibe los componentes por constructor, selecciona el gateway y no conoce sus URLs ni sus puertos.
+
+| Servidor | Archivo de configuración | Datos locales (desde la raíz del repositorio) |
+| --- | --- | --- |
+| Ecoembes | `ecoembes/src/main/resources/application.properties` | `ecoembes/data/ecoembes.mv.db` |
+| PlasSB | `plassb/src/main/resources/application.properties` | `plassb/data/plassb.mv.db` |
+| ContSocket | `contsocket/src/main/resources/application.properties` | Estado en memoria |
+
+**Datos de demostración:** `ana.garcia@ecoembes.es` / `ana123` (cuenta ficticia local). La inicialización añade los ejemplos ausentes sin sobrescribir los datos existentes. Las bases se crean en la primera ejecución; reiniciar no equivale a restablecer las bases de datos. No es necesario incluir bases locales en el repositorio ni en la entrega.
 
 ## Pruebas y validación
 
-Para compilar Ecoembes y ejecutar las pruebas JUnit, desde la raíz y con los servidores detenidos:
+Las pruebas JUnit de Ecoembes incluyen los casos de P1 adaptados a la persistencia, comprobaciones JPA, validación del orden de las operaciones de asignación y recuperación de notificaciones pendientes tras un fallo de comunicación. Para ejecutarlas, utilizar la compilación indicada en [Ejecución local](#ejecución-local) con los servidores detenidos.
 
-```powershell
-.\gradlew.bat clean build
-```
-
-Para compilar las plantas:
-
-```powershell
-Push-Location plassb
-.\gradlew.bat clean build
-Pop-Location
-Push-Location contsocket
-.\gradlew.bat clean build
-Pop-Location
-```
-
-Las pruebas JUnit de Ecoembes incluyen los casos de P1 adaptados a la persistencia, comprobaciones JPA, validación del orden de las operaciones de asignación y recuperación de notificaciones pendientes tras un fallo de comunicación. El informe se genera en `build/reports/tests/test/index.html`.
-
-Con los tres servidores arrancados y bases de demostración, ejecutar desde la raíz:
+Con los tres servidores arrancados y bases de demostración, abrir una **cuarta terminal** en la raíz del repositorio:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\docs\validacion\Validar-P2.ps1
 ```
 
-El [script de P2](docs/validacion/Validar-P2.ps1) comprueba autenticación, lecturas, consultas, comunicación con las dos plantas, asignaciones e idempotencia. Crea datos nuevos y modifica las bases locales; necesita capacidad disponible en ContSocket para la fecha de ejecución. La recepción de la asignación se contrasta con su identificador en la consola de ContSocket.
+El [script de P2](docs/validacion/Validar-P2.ps1) comprueba autenticación, lecturas, consultas, comunicación con las dos plantas, asignaciones e idempotencia. Crea un contenedor nuevo y una asignación en ContSocket; necesita al menos 0,00255 t de capacidad disponible en esa planta para la fecha de ejecución. La prueba directa de notificación de PlasSB no sustituye la comprobación de un aviso enviado desde Ecoembes. Si todas las comprobaciones del script son correctas, termina con `Comprobaciones correctas` y muestra el identificador de la asignación.
 
 El script se distribuye con codificación UTF-8 con BOM para conservar los caracteres acentuados también en Windows PowerShell 5.1.
+
+**Comprobaciones manuales complementarias:** contrastar el identificador de la asignación con la recepción en la consola de ContSocket; registrar desde Ecoembes otra asignación válida para PlasSB y comprobar su recepción; reiniciar Ecoembes y PlasSB sin borrar sus bases y comprobar que se conservan los datos registrados. Volver a iniciar sesión tras reiniciar Ecoembes. Las comprobaciones de reinicio no quedan demostradas únicamente por las pruebas JUnit con H2 en memoria.
 
 La [batería HTTP de P1](docs/validacion/validar_api.mjs) se conserva como referencia histórica. Fue diseñada para el estado inicial en memoria de P1 y no debe considerarse una prueba de integración de P2 sin adaptación.
 
@@ -166,21 +185,32 @@ La [batería HTTP de P1](docs/validacion/validar_api.mjs) se conserva como refer
 
 ```text
 .
-├── src/                  # Servidor Ecoembes
-│   ├── main/java/es/deusto/sd/ecoembes/
-│   │   ├── facade/       # API REST
-│   │   ├── service/      # Casos de uso y notificaciones
-│   │   ├── dto/          # Datos de entrada y salida
-│   │   ├── domain/       # Modelo de dominio
-│   │   ├── dao/          # Acceso a datos con JPA
-│   │   ├── state/        # Sesiones en memoria
-│   │   ├── external/     # Factoría y gateways HTTP/TCP
-│   │   └── exception/    # Errores y respuestas HTTP
-│   └── test/             # Pruebas automatizadas de Ecoembes
-├── plassb/               # Servidor REST y persistencia propia
-├── contsocket/           # Servidor TCP en memoria
-├── docs/                 # Arquitectura, UML, validación y evidencias
-└── gradle/               # Gradle Wrapper de Ecoembes
+├── ecoembes/              # Servidor principal (Spring Boot)
+│   ├── src/main/java/es/deusto/sd/ecoembes/
+│   │   ├── facade/        # API REST
+│   │   ├── service/       # Casos de uso y notificaciones
+│   │   ├── dto/           # Datos de entrada y salida
+│   │   ├── domain/        # Modelo de dominio
+│   │   ├── dao/           # Acceso a datos con JPA
+│   │   ├── state/         # Sesiones en memoria
+│   │   ├── external/      # Factoría y gateways HTTP/TCP
+│   │   └── exception/     # Errores y respuestas HTTP
+│   ├── src/main/resources/application.properties
+│   ├── src/test/          # Pruebas automatizadas
+│   ├── gradle/wrapper/
+│   ├── gradlew / gradlew.bat
+│   ├── build.gradle
+│   └── settings.gradle
+├── plassb/                # Servidor REST, H2 y Gradle Wrapper propios
+├── contsocket/            # Servidor TCP en memoria y Gradle Wrapper propio
+├── docs/                  # Arquitectura, UML, validación y evidencias
+│   ├── entrega/           # Memorias P1 y P2
+│   ├── diagramas/         # SVG y PNG
+│   ├── visual-paradigm/   # Modelos VPP
+│   ├── evidencias/        # Capturas y resultados registrados
+│   └── validacion/        # Scripts de pruebas
+├── README.md
+└── GIT.md
 ```
 
 ## Alcance del Prototipo 2
@@ -193,7 +223,9 @@ P2 incorpora la persistencia de los datos de negocio, los servidores externos y 
 
 - [Arquitectura, evolución y contratos de integración](docs/P2-CAMBIOS.md).
 - [Script de validación de los tres servidores](docs/validacion/Validar-P2.ps1).
-- La memoria, los modelos UML actualizados y las evidencias definitivas de P2 se incorporarán con el cierre de la entrega.
+- [Memoria técnica del Prototipo 2 (PDF)](docs/entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf).
+- [Diagrama de clases y diagrama SD-05](#diseño-uml).
+- Evidencias de la ejecución de P2 del 03/12/2026: [Ecoembes (11 capturas)](docs/evidencias/ecoembes/), [PlasSB (2 capturas)](docs/evidencias/plassb/) y [ContSocket (2 capturas)](docs/evidencias/contsocket/). Estos registros son anteriores al ajuste final de la factoría; no acreditan por sí solos la compilación o integración de la revisión final.
 
 **Prototipo 1 · Referencia histórica**
 
@@ -206,4 +238,4 @@ P2 incorpora la persistencia de los datos de negocio, los servidores externos y 
 
 Los resultados históricos de P1 enlazados corresponden a ejecuciones registradas el **11/11/2026**; las capturas de Swagger ilustran respuestas obtenidas en esa fecha. Los ejemplos de fechas de las peticiones deben adaptarse al día de ejecución cuando exista una ventana temporal de diez días.
 
-Los fragmentos nuevos o adaptados con ayuda de ChatGPT se identifican en el código. La reflexión sobre su uso se incorporará en la documentación de la entrega.
+Los fragmentos nuevos o adaptados con ayuda de ChatGPT se identifican en el código. La reflexión sobre su uso se incluye en la [memoria técnica de P2](docs/entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf).

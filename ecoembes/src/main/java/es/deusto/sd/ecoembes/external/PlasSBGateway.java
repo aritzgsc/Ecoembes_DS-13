@@ -4,18 +4,23 @@ package es.deusto.sd.ecoembes.external;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.LocalDate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import es.deusto.sd.ecoembes.exception.PlantCommunicationException;
 
 /** Adapta el contrato común a la API HTTP/JSON de PlasSB. */
+@Component("PLASSB")
 public class PlasSBGateway implements RecyclingPlantGateway {
 
     private final RestClient client;
 
-    public PlasSBGateway(String baseUrl, Duration timeout) {
+    public PlasSBGateway(@Value("${ecoembes.plants.plassb.base-url}") String baseUrl,
+            @Value("${ecoembes.plants.timeout-ms}") long timeoutMillis) {
+        Duration timeout = Duration.ofMillis(timeoutMillis);
         HttpClient http = HttpClient.newBuilder().connectTimeout(timeout).build();
         var requestFactory = new JdkClientHttpRequestFactory(http);
         requestFactory.setReadTimeout(timeout);

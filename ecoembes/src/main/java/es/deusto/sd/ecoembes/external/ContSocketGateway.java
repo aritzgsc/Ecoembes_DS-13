@@ -9,21 +9,25 @@ import java.io.OutputStreamWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.time.LocalDate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import es.deusto.sd.ecoembes.exception.PlantCommunicationException;
 
 /** Adapta el contrato común a una petición y una respuesta por conexión TCP. */
+@Component("CONTSOCKET")
 public class ContSocketGateway implements RecyclingPlantGateway {
 
     private final String host;
     private final int port;
     private final int timeoutMillis;
 
-    public ContSocketGateway(String host, int port, Duration timeout) {
+    public ContSocketGateway(@Value("${ecoembes.plants.contsocket.host}") String host,
+            @Value("${ecoembes.plants.contsocket.port}") int port,
+            @Value("${ecoembes.plants.timeout-ms}") long timeoutMillis) {
         this.host = host;
         this.port = port;
-        this.timeoutMillis = Math.toIntExact(timeout.toMillis());
+        this.timeoutMillis = Math.toIntExact(timeoutMillis);
     }
 
     @Override

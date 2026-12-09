@@ -1,8 +1,8 @@
-# Arquitectura de Ecoembes
+# Arquitectura de Ecoembes · Prototipo 1
 
-[← Volver al README](../README.md)
+[← Volver al README](../README.md) · [Arquitectura de P2](P2-CAMBIOS.md)
 
-Este documento presenta la arquitectura implementada para el **Prototipo 1** del servidor Ecoembes, su organización interna y los modelos UML utilizados como referencia de implementación.
+Este documento conserva como referencia histórica la arquitectura implementada para el **Prototipo 1** del servidor Ecoembes. La arquitectura vigente se describe en [P2-CAMBIOS.md](P2-CAMBIOS.md); las instrucciones de compilación y arranque se encuentran en el [README](../README.md#ejecución-local). El apartado de diagramas enlaza también las exportaciones de P2.
 
 > **Estado del Prototipo 1:** once operaciones REST implementadas. Las ejecuciones registradas el 11/11/2026 incluyen 63 pruebas JUnit, 72 escenarios HTTP y 38 ejecuciones desde Swagger UI. El estado funcional y las sesiones se mantienen en memoria.
 
@@ -47,15 +47,15 @@ Las imágenes SVG se muestran **directamente en esta página**, sin necesidad de
 
 ### Diagrama de clases
 
-El diagrama de clases representa la Façade, los servicios de aplicación, los DTO, el estado compartido, las entidades del dominio y las interfaces de integración con las plantas.
+El archivo de diagrama de clases corresponde a P2, con los DAO, los gateways y la factoría, además de los servidores externos. Las explicaciones históricas del resto de este documento corresponden a P1.
 
 ![Diagrama de clases de Ecoembes](diagramas/svg/Diagrama%20de%20Clases.svg)
 
-[Ver SVG](diagramas/svg/Diagrama%20de%20Clases.svg) · [Ver PNG](diagramas/png/Diagrama%20de%20Clases.png) · [Modelo editable de Visual Paradigm](visual-paradigm/Diagrama%20de%20Clases.vpp)
+[Ver SVG](diagramas/svg/Diagrama%20de%20Clases.svg) · [Ver PNG](diagramas/png/Diagrama%20de%20Clases.png)
 
 ### Diagramas de secuencia
 
-Los cuatro flujos pueden desplegarse individualmente para mantener la documentación legible.
+Los cuatro flujos originales de P1 pueden desplegarse individualmente para mantener la documentación legible. A continuación se incluye también SD-05, correspondiente a P2.
 
 <details>
 <summary><strong>SD-01 · Sesión, alta y consulta de contenedores</strong> — Autenticación, alta y consultas del estado de los contenedores.</summary>
@@ -93,7 +93,15 @@ Los cuatro flujos pueden desplegarse individualmente para mantener la documentac
 
 </details>
 
-Los diagramas se exportan desde Visual Paradigm 18.1. Cuando se modifique un modelo, deben actualizarse las exportaciones SVG y PNG para conservar su correspondencia.
+### SD-05 · Consulta de capacidad (P2)
+
+La consulta de capacidad muestra la interacción entre el actor, la fachada, los servicios, la factoría, el gateway seleccionado y los DAO, con las plantas externas como cajas negras. El gateway se selecciona entre los componentes de Spring ya existentes; la factoría no crea instancias durante la consulta.
+
+![SD-05 · Consulta de la capacidad de las plantas de reciclaje](diagramas/svg/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.svg)
+
+[Ver SVG](diagramas/svg/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.svg) · [Ver PNG](diagramas/png/Diagrama%20de%20Secuencia%2005%20-%20Consulta%20de%20la%20capacidad%20de%20las%20plantas%20de%20reciclaje.png) · [Memoria de P2](entrega/Ecoembes%20-%20P2%20-%20Grupo%2013.pdf)
+
+Los modelos editables se encuentran en [visual-paradigm/](visual-paradigm/). Los diagramas se exportan desde Visual Paradigm 18.1. Cuando se modifique un modelo, deben actualizarse las exportaciones SVG y PNG para conservar su correspondencia.
 
 ## Flujos funcionales
 
