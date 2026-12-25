@@ -18,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 
 import es.deusto.sd.ecoembes.client.dto.ErrorDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
+import es.deusto.sd.ecoembes.client.dto.ContainerCreateDTO;
 import es.deusto.sd.ecoembes.client.dto.LoginRequestDTO;
 import es.deusto.sd.ecoembes.client.dto.LoginResponseDTO;
 
@@ -55,6 +56,12 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
     public List<ContainerDTO> getContainers(long token) {
         return getList(apiBaseUrl + "/containers?token={token}",
                 new ParameterizedTypeReference<List<ContainerDTO>>() {}, token);
+    }
+
+    @Override
+    public ContainerDTO createContainer(String id, String address, String postalCode, int capacity, long token) {
+        return request(() -> restTemplate.postForObject(apiBaseUrl + "/containers?token={token}",
+                new ContainerCreateDTO(id, address, postalCode, capacity), ContainerDTO.class, token));
     }
 
     private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {

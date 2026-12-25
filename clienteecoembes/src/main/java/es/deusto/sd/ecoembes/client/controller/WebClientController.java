@@ -78,4 +78,25 @@ public class WebClientController {
         }
         return "containers";
     }
+
+    @PostMapping("/containers")
+    public String createContainer(@RequestParam("id") String id, @RequestParam("address") String address,
+            @RequestParam("postalCode") String postalCode, @RequestParam("capacity") int capacity,
+            HttpSession session, RedirectAttributes redirectAttributes) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        try {
+            serviceProxy.createContainer(id, address, postalCode, capacity, token);
+            redirectAttributes.addFlashAttribute("success", "Contenedor registrado.");
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/containers";
+    }
 }

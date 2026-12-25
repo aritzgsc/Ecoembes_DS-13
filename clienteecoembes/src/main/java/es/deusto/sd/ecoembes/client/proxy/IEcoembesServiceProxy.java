@@ -9,4 +9,5 @@ public interface IEcoembesServiceProxy {
     long login(String email, String password);
     void logout(long token);
     List<ContainerDTO> getContainers(long token);
+    ContainerDTO createContainer(String id, String address, String postalCode, int capacity, long token);
 }

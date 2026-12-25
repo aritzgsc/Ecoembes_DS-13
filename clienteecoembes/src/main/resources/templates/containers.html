@@ -5,6 +5,15 @@
 <body><header th:replace="~{navigation :: navigation}"></header>
 <main>
     <h1>Contenedores</h1>
+    <h2>Alta de contenedor</h2>
+    <form th:action="@{/containers}" method="post">
+        <label>ID <input name="id" required></label>
+        <label>Dirección <input name="address" required></label>
+        <label>Código postal <input name="postalCode" pattern="[0-9]{5}" required></label>
+        <label>Capacidad <input name="capacity" type="number" min="1" required></label>
+        <button type="submit">Registrar</button>
+    </form>
+    <p th:if="${success}" th:text="${success}" role="status"></p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
     <table th:if="${containers != null}">
         <thead><tr><th>ID</th><th>Dirección</th><th>Código postal</th><th>Capacidad</th><th>Envases</th><th>Nivel</th><th>Toneladas</th><th>Fecha de lectura</th></tr></thead>
