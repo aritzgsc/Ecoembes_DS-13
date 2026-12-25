@@ -4,12 +4,14 @@ package es.deusto.sd.ecoembes.client.proxy;
 import java.util.List;
 import java.time.LocalDate;
 import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
+import es.deusto.sd.ecoembes.client.dto.ContainerReadingDTO;
 
 /** Contrato de operaciones remotas visible para el Client Controller. */
 public interface IEcoembesServiceProxy {
     long login(String email, String password);
     void logout(long token);
     List<ContainerDTO> getContainers(long token);
+    List<ContainerReadingDTO> getContainerReadings(String containerId, LocalDate from, LocalDate to, long token);
     List<ContainerDTO> getContainersByZone(String postalCode, LocalDate date, long token);
     ContainerDTO createContainer(String id, String address, String postalCode, int capacity, long token);
 }

@@ -1,0 +1,22 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Histórico · Ecoembes</title></head>
+<body><header th:replace="~{navigation :: navigation}"></header>
+<main>
+    <h1>Histórico de lecturas</h1>
+    <form th:action="@{/readings}" method="get" th:if="${containers != null}">
+        <label>Contenedor <select name="containerId" required>
+            <option value="">Selecciona un contenedor</option>
+            <option th:each="c : ${containers}" th:value="${c.id}" th:text="${c.id}" th:selected="${c.id == containerId}"></option>
+        </select></label>
+        <label>Desde <input type="date" name="from" th:value="${from}" required></label>
+        <label>Hasta <input type="date" name="to" th:value="${to}" required></label>
+        <button type="submit">Consultar</button>
+    </form>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <table th:if="${readings != null}"><thead><tr><th>Fecha</th><th>Número de envases</th></tr></thead>
+        <tbody><tr th:each="r : ${readings}"><td th:text="${r.date}"></td><td th:text="${r.packageCount}"></td></tr></tbody>
+    </table>
+    <p th:if="${readings != null and readings.empty}">No hay lecturas en ese intervalo.</p>
+</main></body></html>

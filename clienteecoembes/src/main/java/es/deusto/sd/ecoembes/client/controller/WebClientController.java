@@ -128,4 +128,37 @@ public class WebClientController {
         }
         return "zones";
     }
+
+    @GetMapping("/readings")
+    public String readings(@RequestParam(name = "containerId", required = false) String containerId,
+            @RequestParam(name = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            HttpSession session, Model model) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        if (from == null) {
+            from = LocalDate.now().minusDays(7);
+        }
+        if (to == null) {
+            to = LocalDate.now();
+        }
+        model.addAttribute("containerId", containerId);
+        model.addAttribute("from", from);
+        model.addAttribute("to", to);
+        try {
+            model.addAttribute("containers", serviceProxy.getContainers(token));
+            if (containerId != null) {
+                model.addAttribute("readings", serviceProxy.getContainerReadings(containerId, from, to, token));
+            }
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            model.addAttribute("error", e.getMessage());
+        }
+        return "readings";
+    }
 }

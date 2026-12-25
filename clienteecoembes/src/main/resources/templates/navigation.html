@@ -4,7 +4,7 @@
 <body>
 <header th:fragment="navigation">
     <strong>Ecoembes</strong>
-    <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/containers}">Contenedores</a> <a th:href="@{/zones}">Zonas</a></nav>
+    <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/containers}">Contenedores</a> <a th:href="@{/zones}">Zonas</a> <a th:href="@{/readings}">Histórico</a></nav>
     <span th:text="${session.email}"></span>
     <form th:action="@{/logout}" method="post"><button type="submit">Cerrar sesión</button></form>
 </header>
