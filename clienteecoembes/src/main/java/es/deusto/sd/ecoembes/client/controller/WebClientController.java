@@ -4,6 +4,7 @@ package es.deusto.sd.ecoembes.client.controller;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -58,5 +59,23 @@ public class WebClientController {
             session.invalidate();
         }
         return "redirect:/login";
+    }
+
+    @GetMapping("/containers")
+    public String containers(HttpSession session, Model model) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        try {
+            model.addAttribute("containers", serviceProxy.getContainers(token));
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            model.addAttribute("error", e.getMessage());
+        }
+        return "containers";
     }
 }

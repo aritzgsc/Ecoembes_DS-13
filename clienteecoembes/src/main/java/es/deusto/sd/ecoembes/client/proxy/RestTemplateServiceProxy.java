@@ -2,6 +2,10 @@
 package es.deusto.sd.ecoembes.client.proxy;
 
 import java.time.Duration;
+import java.util.List;
+
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpMethod;
 import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +17,7 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import es.deusto.sd.ecoembes.client.dto.ErrorDTO;
+import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
 import es.deusto.sd.ecoembes.client.dto.LoginRequestDTO;
 import es.deusto.sd.ecoembes.client.dto.LoginResponseDTO;
 
@@ -44,6 +49,17 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
     public void logout(long token) {
         request(() -> restTemplate.postForObject(apiBaseUrl + "/auth/logout?token={token}",
                 null, Void.class, token));
+    }
+
+    @Override
+    public List<ContainerDTO> getContainers(long token) {
+        return getList(apiBaseUrl + "/containers?token={token}",
+                new ParameterizedTypeReference<List<ContainerDTO>>() {}, token);
+    }
+
+    private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {
+        List<T> result = request(() -> restTemplate.exchange(url, HttpMethod.GET, null, type, variables).getBody());
+        return result == null ? List.of() : result;
     }
 
     private <T> T request(Supplier<T> operation) {

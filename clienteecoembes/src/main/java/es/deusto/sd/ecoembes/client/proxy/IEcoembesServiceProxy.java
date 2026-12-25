@@ -1,8 +1,12 @@
 // Nuevo para P3 con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.client.proxy;
 
+import java.util.List;
+import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
+
 /** Contrato de operaciones remotas visible para el Client Controller. */
 public interface IEcoembesServiceProxy {
     long login(String email, String password);
     void logout(long token);
+    List<ContainerDTO> getContainers(long token);
 }

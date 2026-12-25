@@ -1,0 +1,22 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contenedores · Ecoembes</title></head>
+<body><header th:replace="~{navigation :: navigation}"></header>
+<main>
+    <h1>Contenedores</h1>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <table th:if="${containers != null}">
+        <thead><tr><th>ID</th><th>Dirección</th><th>Código postal</th><th>Capacidad</th><th>Envases</th><th>Nivel</th><th>Toneladas</th><th>Fecha de lectura</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${containers}">
+            <td th:text="${c.id}"></td><td th:text="${c.address}"></td><td th:text="${c.postalCode}"></td><td th:text="${c.capacity}"></td>
+            <td th:text="${c.packageCount != null ? c.packageCount : 'Sin lectura'}"></td>
+            <td th:text="${c.fillLevel != null ? c.fillLevel : '—'}"></td>
+            <td th:text="${c.estimatedTons != null ? c.estimatedTons : '—'}"></td>
+            <td th:text="${c.readingDate != null ? c.readingDate : '—'}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${containers != null and containers.empty}">No se han encontrado contenedores.</p>
+</main></body></html>
