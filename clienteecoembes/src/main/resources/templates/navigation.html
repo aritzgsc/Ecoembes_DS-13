@@ -1,0 +1,11 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navigation">
+    <strong>Ecoembes</strong>
+    <nav><a th:href="@{/}">Inicio</a></nav>
+    <span th:text="${session.email}"></span>
+    <form th:action="@{/logout}" method="post"><button type="submit">Cerrar sesión</button></form>
+</header>
+</body></html>

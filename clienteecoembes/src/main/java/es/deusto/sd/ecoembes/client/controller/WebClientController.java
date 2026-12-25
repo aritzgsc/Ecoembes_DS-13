@@ -44,4 +44,19 @@ public class WebClientController {
             return "redirect:/login";
         }
     }
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
+        Long token = (Long) session.getAttribute("token");
+        try {
+            if (token != null) {
+                serviceProxy.logout(token);
+            }
+        } catch (ServiceProxyException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        } finally {
+            session.invalidate();
+        }
+        return "redirect:/login";
+    }
 }
