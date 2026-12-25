@@ -1,0 +1,68 @@
+// Nuevo para P3 con ayuda de ChatGPT.
+package es.deusto.sd.ecoembes.client.proxy;
+
+import java.time.Duration;
+import java.util.function.Supplier;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.RestTemplate;
+
+import es.deusto.sd.ecoembes.client.dto.ErrorDTO;
+import es.deusto.sd.ecoembes.client.dto.LoginRequestDTO;
+import es.deusto.sd.ecoembes.client.dto.LoginResponseDTO;
+
+/** Encapsula las peticiones HTTP, la conversión de DTO y los errores de la API. */
+@Service
+public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
+    private final RestTemplate restTemplate;
+    private final String apiBaseUrl;
+
+    public RestTemplateServiceProxy(@Value("${api.base.url}") String apiBaseUrl) {
+        this.apiBaseUrl = apiBaseUrl + "/api";
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(10));
+        this.restTemplate = new RestTemplate(factory);
+    }
+
+    @Override
+    public long login(String email, String password) {
+        LoginResponseDTO response = request(() -> restTemplate.postForObject(
+                apiBaseUrl + "/auth/login", new LoginRequestDTO(email, password), LoginResponseDTO.class));
+        if (response == null) {
+            throw new ServiceProxyException(502, "El servidor no ha devuelto el token.");
+        }
+        return response.token();
+    }
+
+    @Override
+    public void logout(long token) {
+        request(() -> restTemplate.postForObject(apiBaseUrl + "/auth/logout?token={token}",
+                null, Void.class, token));
+    }
+
+    private <T> T request(Supplier<T> operation) {
+        try {
+            return operation.get();
+        } catch (RestClientResponseException e) {
+            ErrorDTO error;
+            try {
+                error = e.getResponseBodyAs(ErrorDTO.class);
+            } catch (RuntimeException invalidBody) {
+                error = null;
+            }
+            String message = error == null || error.message() == null
+                    ? "El servidor ha rechazado la operación." : error.message();
+            throw new ServiceProxyException(e.getStatusCode().value(), message);
+        } catch (ResourceAccessException e) {
+            throw new ServiceProxyException(503, "No se puede contactar con el servidor Ecoembes.");
+        } catch (RestClientException e) {
+            throw new ServiceProxyException(502, "No se ha podido interpretar la respuesta del servidor.");
+        }
+    }
+}
