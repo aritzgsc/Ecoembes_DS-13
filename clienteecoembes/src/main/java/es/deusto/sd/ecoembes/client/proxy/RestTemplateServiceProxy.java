@@ -2,6 +2,7 @@
 package es.deusto.sd.ecoembes.client.proxy;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -62,6 +63,12 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
     public ContainerDTO createContainer(String id, String address, String postalCode, int capacity, long token) {
         return request(() -> restTemplate.postForObject(apiBaseUrl + "/containers?token={token}",
                 new ContainerCreateDTO(id, address, postalCode, capacity), ContainerDTO.class, token));
+    }
+
+    @Override
+    public List<ContainerDTO> getContainersByZone(String postalCode, LocalDate date, long token) {
+        return getList(apiBaseUrl + "/zones/{postalCode}/containers?date={date}&token={token}",
+                new ParameterizedTypeReference<List<ContainerDTO>>() {}, postalCode, date, token);
     }
 
     private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {

@@ -1,0 +1,21 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zonas · Ecoembes</title></head>
+<body><header th:replace="~{navigation :: navigation}"></header>
+<main>
+    <h1>Consulta por zona</h1>
+    <form th:action="@{/zones}" method="get">
+        <label>Código postal <input name="postalCode" pattern="[0-9]{5}" th:value="${postalCode}" required></label>
+        <label>Fecha <input type="date" name="date" th:value="${date}" required></label>
+        <button type="submit">Consultar</button>
+    </form>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <table th:if="${containers != null}">
+        <thead><tr><th>ID</th><th>Dirección</th><th>Envases</th><th>Nivel</th><th>Lectura más reciente hasta esa fecha</th></tr></thead>
+        <tbody><tr th:each="c : ${containers}">
+            <td th:text="${c.id}"></td><td th:text="${c.address}"></td><td th:text="${c.packageCount}"></td><td th:text="${c.fillLevel}"></td><td th:text="${c.readingDate}"></td>
+        </tr></tbody>
+    </table>
+    <p th:if="${containers != null and containers.empty}">No hay lecturas de esa zona hasta la fecha indicada.</p>
+</main></body></html>

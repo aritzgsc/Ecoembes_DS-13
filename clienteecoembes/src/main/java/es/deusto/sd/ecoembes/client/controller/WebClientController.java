@@ -2,6 +2,8 @@
 package es.deusto.sd.ecoembes.client.controller;
 
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -98,5 +100,32 @@ public class WebClientController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/containers";
+    }
+
+    @GetMapping("/zones")
+    public String zones(@RequestParam(name = "postalCode", required = false) String postalCode,
+            @RequestParam(name = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            HttpSession session, Model model) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        if (date == null) {
+            date = LocalDate.now();
+        }
+        model.addAttribute("postalCode", postalCode);
+        model.addAttribute("date", date);
+        if (postalCode != null) {
+            try {
+                model.addAttribute("containers", serviceProxy.getContainersByZone(postalCode, date, token));
+            } catch (ServiceProxyException e) {
+                if (e.getStatus() == 401) {
+                    session.invalidate();
+                    return "redirect:/login";
+                }
+                model.addAttribute("error", e.getMessage());
+            }
+        }
+        return "zones";
     }
 }
