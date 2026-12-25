@@ -1,0 +1,18 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · Ecoembes</title></head>
+<body>
+<main>
+    <h1>Ecoembes</h1>
+    <p>Acceso del personal</p>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/login}" method="post">
+        <label for="email">Correo electrónico</label>
+        <input id="email" name="email" type="email" required autocomplete="username">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="submit">Entrar</button>
+    </form>
+</main>
+</body></html>
