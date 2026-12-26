@@ -1,0 +1,28 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Asignaciones · Ecoembes</title></head>
+<body><header th:replace="~{navigation :: navigation}"></header>
+<main>
+    <h1>Asignaciones</h1>
+    <form th:action="@{/assignments}" method="get" th:if="${plants != null}">
+        <label>Planta <select name="plantId" required>
+            <option value="">Selecciona una planta</option>
+            <option th:each="p : ${plants}" th:value="${p.id}" th:text="${p.name}" th:selected="${p.id == plantId}"></option>
+        </select></label>
+        <label>Fecha <input type="date" name="date" th:value="${date}" required></label>
+        <button type="submit">Consultar asignaciones</button>
+    </form>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <section th:if="${assignments != null}">
+        <h2>Asignaciones registradas</h2>
+        <table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
+            <tbody><tr th:each="a : ${assignments}">
+                <td th:text="${a.id}"></td><td th:text="${a.containerIds}"></td><td th:text="${a.containerCount}"></td>
+                <td th:text="${a.totalPackages}"></td><td th:text="${a.totalTons}"></td>
+                <td th:text="${a.assignedBy}"></td><td th:text="${a.createdAt}"></td>
+            </tr></tbody>
+        </table>
+        <p th:if="${assignments.empty}">No hay asignaciones registradas para esa planta y fecha.</p>
+    </section>
+</main></body></html>

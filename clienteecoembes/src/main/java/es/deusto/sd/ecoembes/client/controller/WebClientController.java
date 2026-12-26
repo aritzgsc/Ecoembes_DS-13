@@ -189,4 +189,32 @@ public class WebClientController {
         }
         return "plants";
     }
+
+    @GetMapping("/assignments")
+    public String assignments(@RequestParam(name = "plantId", required = false) String plantId,
+            @RequestParam(name = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            HttpSession session, Model model) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        if (date == null) {
+            date = LocalDate.now();
+        }
+        model.addAttribute("plantId", plantId);
+        model.addAttribute("date", date);
+        try {
+            model.addAttribute("plants", serviceProxy.getPlants(token));
+            if (plantId != null && !plantId.isBlank()) {
+                model.addAttribute("assignments", serviceProxy.getAssignments(plantId, date, token));
+            }
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            model.addAttribute("error", e.getMessage());
+        }
+        return "assignments";
+    }
 }

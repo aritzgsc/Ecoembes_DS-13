@@ -5,6 +5,7 @@ import java.util.List;
 import java.time.LocalDate;
 import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
 import es.deusto.sd.ecoembes.client.dto.PlantDTO;
+import es.deusto.sd.ecoembes.client.dto.AssignmentDTO;
 import es.deusto.sd.ecoembes.client.dto.PlantCapacityDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerReadingDTO;
 
@@ -13,6 +14,7 @@ public interface IEcoembesServiceProxy {
     long login(String email, String password);
     void logout(long token);
     List<PlantDTO> getPlants(long token);
+    List<AssignmentDTO> getAssignments(String plantId, LocalDate date, long token);
     PlantCapacityDTO getPlantCapacity(String plantId, LocalDate date, long token);
     List<ContainerDTO> getContainers(long token);
     List<ContainerReadingDTO> getContainerReadings(String containerId, LocalDate from, LocalDate to, long token);
