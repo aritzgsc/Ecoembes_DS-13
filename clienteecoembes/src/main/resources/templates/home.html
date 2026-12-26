@@ -1,6 +1,13 @@
 <!-- Nuevo para P3 con ayuda de ChatGPT. -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ecoembes · Panel</title></head>
-<body><header th:replace="~{navigation :: navigation}"></header><main><h1>Panel de Ecoembes</h1><p>Sesión del personal iniciada.</p></main></body>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ecoembes · Panel</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><header th:replace="~{navigation :: navigation}"></header><main><h1>Panel de Ecoembes</h1><p>Consulta el estado de los contenedores y organiza su recogida.</p>
+    <ul class="cards">
+        <li><a th:href="@{/containers}">Alta y listado de contenedores</a></li>
+        <li><a th:href="@{/zones}">Uso y estado por zona</a></li>
+        <li><a th:href="@{/readings}">Histórico de lecturas</a></li>
+        <li><a th:href="@{/plants}">Capacidad de plantas</a></li>
+        <li><a th:href="@{/assignments}">Asignar contenedores</a></li>
+    </ul></main></body>
 </html>

@@ -1,7 +1,7 @@
 <!-- Nuevo para P3 con ayuda de ChatGPT. -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Asignaciones · Ecoembes</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Asignaciones · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
 <body><header th:replace="~{navigation :: navigation}"></header>
 <main>
     <h1>Asignaciones</h1>
@@ -22,26 +22,26 @@
         <form th:action="@{/assignments}" method="post">
             <input type="hidden" name="plantId" th:value="${plantId}">
             <input type="hidden" name="date" th:value="${date}">
-            <table><thead><tr><th>Seleccionar</th><th>ID</th><th>Dirección</th><th>Envases</th><th>Toneladas</th></tr></thead>
+            <div class="scroll-table"><table><thead><tr><th>Seleccionar</th><th>ID</th><th>Dirección</th><th>Envases</th><th>Toneladas</th></tr></thead>
                 <tbody><tr th:each="c : ${containers}">
                     <td><input type="checkbox" name="containerIds" th:value="${c.id}" th:aria-label="${'Seleccionar '+c.id}" th:disabled="${c.packageCount == null}"></td>
                     <td th:text="${c.id}"></td><td th:text="${c.address}"></td>
                     <td th:text="${c.packageCount != null ? c.packageCount : 'Sin lectura'}"></td>
                     <td th:text="${c.estimatedTons != null ? c.estimatedTons : '—'}"></td>
                 </tr></tbody>
-            </table>
+            </table></div>
             <button type="submit">Asignar a la planta</button>
         </form>
     </section>
     <section th:if="${assignments != null}">
         <h2>Asignaciones registradas</h2>
-        <table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
+        <div class="scroll-table"><table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
             <tbody><tr th:each="a : ${assignments}">
                 <td th:text="${a.id}"></td><td th:text="${a.containerIds}"></td><td th:text="${a.containerCount}"></td>
                 <td th:text="${a.totalPackages}"></td><td th:text="${a.totalTons}"></td>
                 <td th:text="${a.assignedBy}"></td><td th:text="${a.createdAt}"></td>
             </tr></tbody>
-        </table>
+        </table></div>
         <p th:if="${assignments.empty}">No hay asignaciones registradas para esa planta y fecha.</p>
     </section>
 </main></body></html>

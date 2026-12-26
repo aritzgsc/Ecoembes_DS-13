@@ -1,9 +1,9 @@
 <!-- Nuevo para P3 con ayuda de ChatGPT. -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · Ecoembes</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
 <body>
-<main>
+<main class="login">
     <h1>Ecoembes</h1>
     <p>Acceso del personal</p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>

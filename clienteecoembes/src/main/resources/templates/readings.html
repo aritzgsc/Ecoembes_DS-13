@@ -1,7 +1,7 @@
 <!-- Nuevo para P3 con ayuda de ChatGPT. -->
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Histórico · Ecoembes</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Histórico · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
 <body><header th:replace="~{navigation :: navigation}"></header>
 <main>
     <h1>Histórico de lecturas</h1>
@@ -15,8 +15,8 @@
         <button type="submit">Consultar</button>
     </form>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
-    <table th:if="${readings != null}"><thead><tr><th>Fecha</th><th>Número de envases</th></tr></thead>
+    <div class="scroll-table"><table th:if="${readings != null}"><thead><tr><th>Fecha</th><th>Número de envases</th></tr></thead>
         <tbody><tr th:each="r : ${readings}"><td th:text="${r.date}"></td><td th:text="${r.packageCount}"></td></tr></tbody>
-    </table>
+    </table></div>
     <p th:if="${readings != null and readings.empty}">No hay lecturas en ese intervalo.</p>
 </main></body></html>
