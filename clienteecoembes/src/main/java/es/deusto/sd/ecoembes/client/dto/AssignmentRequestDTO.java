@@ -2,4 +2,5 @@
 package es.deusto.sd.ecoembes.client.dto;
 import java.time.LocalDate;
 import java.util.List;
-public record AssignmentRequestDTO(LocalDate date, List<String> containerIds) {}
+import com.fasterxml.jackson.annotation.JsonFormat;
+public record AssignmentRequestDTO(@JsonFormat(shape = JsonFormat.Shape.STRING) LocalDate date, List<String> containerIds) {}

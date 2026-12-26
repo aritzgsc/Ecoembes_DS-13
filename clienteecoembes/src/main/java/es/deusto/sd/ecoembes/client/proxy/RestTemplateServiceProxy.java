@@ -4,10 +4,10 @@ package es.deusto.sd.ecoembes.client.proxy;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
-import java.util.function.Supplier;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -35,7 +35,7 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
     private final String apiBaseUrl;
 
     public RestTemplateServiceProxy(@Value("${api.base.url}") String apiBaseUrl) {
-        this.apiBaseUrl = apiBaseUrl + "/api";
+        this.apiBaseUrl = apiBaseUrl.endsWith("/") ? apiBaseUrl + "api" : apiBaseUrl + "/api";
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(10));
@@ -66,8 +66,12 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
 
     @Override
     public ContainerDTO createContainer(String id, String address, String postalCode, int capacity, long token) {
-        return request(() -> restTemplate.postForObject(apiBaseUrl + "/containers?token={token}",
+        ContainerDTO response = request(() -> restTemplate.postForObject(apiBaseUrl + "/containers?token={token}",
                 new ContainerCreateDTO(id, address, postalCode, capacity), ContainerDTO.class, token));
+        if (response == null) {
+            throw new ServiceProxyException(502, "El servidor no ha devuelto el contenedor creado.");
+        }
+        return response;
     }
 
     @Override
@@ -90,8 +94,13 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
 
     @Override
     public PlantCapacityDTO getPlantCapacity(String plantId, LocalDate date, long token) {
-        return request(() -> restTemplate.getForObject(apiBaseUrl + "/plants/{plantId}/capacity?date={date}&token={token}",
+        PlantCapacityDTO response = request(() -> restTemplate.getForObject(
+                apiBaseUrl + "/plants/{plantId}/capacity?date={date}&token={token}",
                 PlantCapacityDTO.class, plantId, date, token));
+        if (response == null) {
+            throw new ServiceProxyException(502, "El servidor no ha devuelto la capacidad.");
+        }
+        return response;
     }
 
     @Override
@@ -106,8 +115,13 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
 
     @Override
     public AssignmentDTO assignContainers(String plantId, LocalDate date, List<String> containerIds, long token) {
-        return request(() -> restTemplate.postForObject(apiBaseUrl + "/plants/{plantId}/assignments?token={token}",
+        AssignmentDTO response = request(() -> restTemplate.postForObject(
+                apiBaseUrl + "/plants/{plantId}/assignments?token={token}",
                 new AssignmentRequestDTO(date, containerIds), AssignmentDTO.class, plantId, token));
+        if (response == null) {
+            throw new ServiceProxyException(502, "El servidor no ha devuelto la asignación registrada.");
+        }
+        return response;
     }
 
     private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {

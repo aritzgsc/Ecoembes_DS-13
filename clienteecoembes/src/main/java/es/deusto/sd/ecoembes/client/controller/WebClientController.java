@@ -1,10 +1,11 @@
 // Nuevo para P3 con ayuda de ChatGPT.
 package es.deusto.sd.ecoembes.client.controller;
 
-import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.List;
-import es.deusto.sd.ecoembes.client.dto.AssignmentDTO;
+
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.format.annotation.DateTimeFormat;
 
 import org.springframework.stereotype.Controller;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import es.deusto.sd.ecoembes.client.dto.AssignmentDTO;
 import es.deusto.sd.ecoembes.client.proxy.IEcoembesServiceProxy;
 import es.deusto.sd.ecoembes.client.proxy.ServiceProxyException;
 
@@ -117,7 +119,7 @@ public class WebClientController {
         }
         model.addAttribute("postalCode", postalCode);
         model.addAttribute("date", date);
-        if (postalCode != null) {
+        if (postalCode != null && !postalCode.isBlank()) {
             try {
                 model.addAttribute("containers", serviceProxy.getContainersByZone(postalCode, date, token));
             } catch (ServiceProxyException e) {
@@ -151,7 +153,7 @@ public class WebClientController {
         model.addAttribute("to", to);
         try {
             model.addAttribute("containers", serviceProxy.getContainers(token));
-            if (containerId != null) {
+            if (containerId != null && !containerId.isBlank()) {
                 model.addAttribute("readings", serviceProxy.getContainerReadings(containerId, from, to, token));
             }
         } catch (ServiceProxyException e) {
