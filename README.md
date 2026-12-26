@@ -1,5 +1,10 @@
 # Ecoembes
 
+> **Prototipo 3:** se conserva P2 y se añade el cliente web independiente con Thymeleaf, Client Controller y Service Proxy. Ver [arquitectura y ejecución de P3](docs/P3-CAMBIOS.md), [validación del cliente](docs/validacion/Validar-P3.ps1). Acceso local del personal: http://127.0.0.1:8083/ .
+>
+> La documentación que sigue describe el estado de partida P2; sus registros de prueba son históricos y no se presentan como evidencia de P3.
+
+
 **Sistema de gestión de contenedores y plantas de reciclaje**  
 *Diseño de Software · Universidad de Deusto · Grupo 13*
 
