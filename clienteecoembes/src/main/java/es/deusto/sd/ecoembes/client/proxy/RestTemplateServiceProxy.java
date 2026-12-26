@@ -21,6 +21,7 @@ import es.deusto.sd.ecoembes.client.dto.ErrorDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
 import es.deusto.sd.ecoembes.client.dto.PlantDTO;
 import es.deusto.sd.ecoembes.client.dto.AssignmentDTO;
+import es.deusto.sd.ecoembes.client.dto.AssignmentRequestDTO;
 import es.deusto.sd.ecoembes.client.dto.PlantCapacityDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerReadingDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerCreateDTO;
@@ -101,6 +102,12 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
         }
         return getList(apiBaseUrl + "/plants/{plantId}/assignments?date={date}&token={token}",
                 new ParameterizedTypeReference<List<AssignmentDTO>>() {}, plantId, date, token);
+    }
+
+    @Override
+    public AssignmentDTO assignContainers(String plantId, LocalDate date, List<String> containerIds, long token) {
+        return request(() -> restTemplate.postForObject(apiBaseUrl + "/plants/{plantId}/assignments?token={token}",
+                new AssignmentRequestDTO(date, containerIds), AssignmentDTO.class, plantId, token));
     }
 
     private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {

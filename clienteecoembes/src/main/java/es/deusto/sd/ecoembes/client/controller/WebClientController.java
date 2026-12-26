@@ -3,6 +3,8 @@ package es.deusto.sd.ecoembes.client.controller;
 
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
+import java.util.List;
+import es.deusto.sd.ecoembes.client.dto.AssignmentDTO;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import org.springframework.stereotype.Controller;
@@ -207,6 +209,8 @@ public class WebClientController {
             model.addAttribute("plants", serviceProxy.getPlants(token));
             if (plantId != null && !plantId.isBlank()) {
                 model.addAttribute("assignments", serviceProxy.getAssignments(plantId, date, token));
+                model.addAttribute("capacity", serviceProxy.getPlantCapacity(plantId, date, token));
+                model.addAttribute("containers", serviceProxy.getContainers(token));
             }
         } catch (ServiceProxyException e) {
             if (e.getStatus() == 401) {
@@ -216,5 +220,31 @@ public class WebClientController {
             model.addAttribute("error", e.getMessage());
         }
         return "assignments";
+    }
+
+    @PostMapping("/assignments")
+    public String assignContainers(@RequestParam("plantId") String plantId,
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(name = "containerIds", required = false) List<String> containerIds,
+            HttpSession session, RedirectAttributes redirectAttributes) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        try {
+            AssignmentDTO assignment = serviceProxy.assignContainers(plantId, date, containerIds, token);
+            redirectAttributes.addFlashAttribute("success", "Asignación " + assignment.id()
+                    + " registrada: " + assignment.containerCount() + " contenedores, "
+                    + assignment.totalPackages() + " envases. El servidor tramita el aviso a la planta.");
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        redirectAttributes.addAttribute("plantId", plantId);
+        redirectAttributes.addAttribute("date", date.toString());
+        return "redirect:/assignments";
     }
 }

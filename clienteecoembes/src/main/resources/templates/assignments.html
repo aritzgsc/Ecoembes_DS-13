@@ -11,9 +11,28 @@
             <option th:each="p : ${plants}" th:value="${p.id}" th:text="${p.name}" th:selected="${p.id == plantId}"></option>
         </select></label>
         <label>Fecha <input type="date" name="date" th:value="${date}" required></label>
-        <button type="submit">Consultar asignaciones</button>
+        <button type="submit">Consultar asignaciones y capacidad</button>
     </form>
+    <p th:if="${success}" th:text="${success}" role="status"></p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <section th:if="${capacity != null and containers != null}">
+        <h2>Nueva asignación</h2>
+        <p>Capacidad disponible: <strong th:text="${capacity.availableTons}"></strong> toneladas.</p>
+        <p>Selecciona uno o varios contenedores. El servidor comprobará las lecturas, los duplicados y la capacidad.</p>
+        <form th:action="@{/assignments}" method="post">
+            <input type="hidden" name="plantId" th:value="${plantId}">
+            <input type="hidden" name="date" th:value="${date}">
+            <table><thead><tr><th>Seleccionar</th><th>ID</th><th>Dirección</th><th>Envases</th><th>Toneladas</th></tr></thead>
+                <tbody><tr th:each="c : ${containers}">
+                    <td><input type="checkbox" name="containerIds" th:value="${c.id}" th:aria-label="${'Seleccionar '+c.id}" th:disabled="${c.packageCount == null}"></td>
+                    <td th:text="${c.id}"></td><td th:text="${c.address}"></td>
+                    <td th:text="${c.packageCount != null ? c.packageCount : 'Sin lectura'}"></td>
+                    <td th:text="${c.estimatedTons != null ? c.estimatedTons : '—'}"></td>
+                </tr></tbody>
+            </table>
+            <button type="submit">Asignar a la planta</button>
+        </form>
+    </section>
     <section th:if="${assignments != null}">
         <h2>Asignaciones registradas</h2>
         <table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
