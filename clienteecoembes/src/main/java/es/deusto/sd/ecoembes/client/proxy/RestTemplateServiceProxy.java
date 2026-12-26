@@ -20,6 +20,7 @@ import org.springframework.web.client.RestTemplate;
 import es.deusto.sd.ecoembes.client.dto.ErrorDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerDTO;
 import es.deusto.sd.ecoembes.client.dto.PlantDTO;
+import es.deusto.sd.ecoembes.client.dto.PlantCapacityDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerReadingDTO;
 import es.deusto.sd.ecoembes.client.dto.ContainerCreateDTO;
 import es.deusto.sd.ecoembes.client.dto.LoginRequestDTO;
@@ -83,6 +84,12 @@ public class RestTemplateServiceProxy implements IEcoembesServiceProxy {
     public List<PlantDTO> getPlants(long token) {
         return getList(apiBaseUrl + "/plants?token={token}",
                 new ParameterizedTypeReference<List<PlantDTO>>() {}, token);
+    }
+
+    @Override
+    public PlantCapacityDTO getPlantCapacity(String plantId, LocalDate date, long token) {
+        return request(() -> restTemplate.getForObject(apiBaseUrl + "/plants/{plantId}/capacity?date={date}&token={token}",
+                PlantCapacityDTO.class, plantId, date, token));
     }
 
     private <T> List<T> getList(String url, ParameterizedTypeReference<List<T>> type, Object... variables) {

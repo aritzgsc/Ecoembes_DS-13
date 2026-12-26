@@ -5,8 +5,23 @@
 <body><header th:replace="~{navigation :: navigation}"></header>
 <main>
     <h1>Plantas de reciclaje</h1>
+    <form th:action="@{/plants}" method="get" th:if="${plants != null}">
+        <label>Planta <select name="plantId" required>
+            <option value="">Selecciona una planta</option>
+            <option th:each="p : ${plants}" th:value="${p.id}" th:text="${p.name}" th:selected="${p.id == plantId}"></option>
+        </select></label>
+        <label>Fecha <input type="date" name="date" th:value="${date}" required></label>
+        <button type="submit">Consultar capacidad</button>
+    </form>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
     <table th:if="${plants != null}"><thead><tr><th>ID</th><th>Nombre</th></tr></thead>
         <tbody><tr th:each="p : ${plants}"><td th:text="${p.id}"></td><td th:text="${p.name}"></td></tr></tbody>
     </table>
+    <section th:if="${capacity != null}">
+        <h2>Capacidad en toneladas · <span th:text="${capacity.plantName}"></span></h2>
+        <dl><dt>Fecha</dt><dd th:text="${capacity.date}"></dd>
+        <dt>Capacidad total</dt><dd th:text="${capacity.totalTons}"></dd>
+        <dt>Asignada</dt><dd th:text="${capacity.assignedTons}"></dd>
+        <dt>Disponible</dt><dd th:text="${capacity.availableTons}"></dd></dl>
+    </section>
 </main></body></html>

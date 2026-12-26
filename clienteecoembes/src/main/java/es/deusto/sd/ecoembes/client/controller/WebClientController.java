@@ -163,13 +163,23 @@ public class WebClientController {
     }
 
     @GetMapping("/plants")
-    public String plants(HttpSession session, Model model) {
+    public String plants(@RequestParam(name = "plantId", required = false) String plantId,
+            @RequestParam(name = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            HttpSession session, Model model) {
         Long token = (Long) session.getAttribute("token");
         if (token == null) {
             return "redirect:/login";
         }
+        if (date == null) {
+            date = LocalDate.now();
+        }
+        model.addAttribute("plantId", plantId);
+        model.addAttribute("date", date);
         try {
             model.addAttribute("plants", serviceProxy.getPlants(token));
+            if (plantId != null && !plantId.isBlank()) {
+                model.addAttribute("capacity", serviceProxy.getPlantCapacity(plantId, date, token));
+            }
         } catch (ServiceProxyException e) {
             if (e.getStatus() == 401) {
                 session.invalidate();
