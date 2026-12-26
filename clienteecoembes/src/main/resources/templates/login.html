@@ -2,8 +2,15 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body>
+<body class="login-page">
 <main class="login">
+    <div class="login-intro">
+        <div class="brand"><div class="brand-mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 0 1 7.3 4.1l1.4-3.1M20.7 4.5l.8 5-5 .9M12 20.5a8.5 8.5 0 0 1-7.3-4.1l-1.4 3.1M3.3 19.5l-.8-5 5-.9"/><path d="M7.8 9.5h8.4l-.7 6.1h-7zM10 7.5h4"/></svg></div><div><strong>Ecoembes</strong><small>Panel de gestión</small></div></div>
+        <div><p class="eyebrow">GESTIÓN DEL RECICLAJE</p><p class="login-headline">Cada envase<br> cuenta.</p><p>Un espacio para el personal que organiza la recogida de contenedores y su asignación a las plantas de reciclaje.</p></div>
+        <div class="login-decoration" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 0 1 7.3 4.1l1.4-3.1M20.7 4.5l.8 5-5 .9M12 20.5a8.5 8.5 0 0 1-7.3-4.1l-1.4 3.1M3.3 19.5l-.8-5 5-.9"/><path d="M7.8 9.5h8.4l-.7 6.1h-7zM10 7.5h4"/></svg></div>
+    </div>
+    <div class="login-panel">
+    <p class="eyebrow">ACCESO</p>
     <h1>Ecoembes</h1>
     <p>Acceso del personal</p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
@@ -14,5 +21,6 @@
         <input id="password" name="password" type="password" required autocomplete="current-password">
         <button type="submit">Entrar</button>
     </form>
+    </div>
 </main>
 </body></html>

@@ -2,10 +2,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contenedores · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body><header th:replace="~{navigation :: navigation}"></header>
-<main>
-    <h1>Contenedores</h1>
-    <h2>Alta de contenedor</h2>
+<body class="app-page page-containers"><header th:replace="~{navigation :: navigation}"></header>
+<main id="contenido" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">INVENTARIO · GESTIÓN DEL RECICLAJE</p><h1>Contenedores</h1><p class="page-description">Registra nuevos contenedores y consulta su estado y capacidad.</p></div>
+    <h2 class="section-title">Alta de contenedor</h2>
     <form th:action="@{/containers}" method="post">
         <label>ID <input name="id" required></label>
         <label>Dirección <input name="address" required></label>
@@ -15,7 +15,7 @@
     </form>
     <p th:if="${success}" th:text="${success}" role="status"></p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
-    <div class="scroll-table"><table th:if="${containers != null}">
+    <div class="scroll-table" tabindex="0" role="region" aria-label="Tabla desplazable"><table th:if="${containers != null}">
         <thead><tr><th>ID</th><th>Dirección</th><th>Código postal</th><th>Capacidad</th><th>Envases</th><th>Nivel</th><th>Toneladas</th><th>Fecha de lectura</th></tr></thead>
         <tbody>
         <tr th:each="c : ${containers}">

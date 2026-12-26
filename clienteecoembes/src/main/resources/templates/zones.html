@@ -2,16 +2,16 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zonas · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body><header th:replace="~{navigation :: navigation}"></header>
-<main>
-    <h1>Consulta por zona</h1>
+<body class="app-page page-zones"><header th:replace="~{navigation :: navigation}"></header>
+<main id="contenido" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">TERRITORIO · GESTIÓN DEL RECICLAJE</p><h1>Consulta por zona</h1><p class="page-description">Localiza los contenedores de un código postal y su última lectura.</p></div>
     <form th:action="@{/zones}" method="get">
         <label>Código postal <input name="postalCode" pattern="[0-9]{5}" th:value="${postalCode}" required></label>
         <label>Fecha <input type="date" name="date" th:value="${date}" required></label>
         <button type="submit">Consultar</button>
     </form>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
-    <div class="scroll-table"><table th:if="${containers != null}">
+    <div class="scroll-table" tabindex="0" role="region" aria-label="Tabla desplazable"><table th:if="${containers != null}">
         <thead><tr><th>ID</th><th>Dirección</th><th>Envases</th><th>Nivel</th><th>Lectura más reciente hasta esa fecha</th></tr></thead>
         <tbody><tr th:each="c : ${containers}">
             <td th:text="${c.id}"></td><td th:text="${c.address}"></td><td th:text="${c.packageCount}"></td><td class="level" th:attr="data-level=${c.fillLevel}" th:text="${c.fillLevel}"></td><td th:text="${c.readingDate}"></td>

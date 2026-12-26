@@ -2,9 +2,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plantas · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body><header th:replace="~{navigation :: navigation}"></header>
-<main>
-    <h1>Plantas de reciclaje</h1>
+<body class="app-page page-plants"><header th:replace="~{navigation :: navigation}"></header>
+<main id="contenido" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">CAPACIDAD · GESTIÓN DEL RECICLAJE</p><h1>Plantas de reciclaje</h1><p class="page-description">Consulta las plantas y sus capacidades de tratamiento.</p></div>
     <form th:action="@{/plants}" method="get" th:if="${plants != null}">
         <label>Planta <select name="plantId" required>
             <option value="">Selecciona una planta</option>
@@ -14,7 +14,7 @@
         <button type="submit">Consultar capacidad</button>
     </form>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
-    <div class="scroll-table"><table th:if="${plants != null}"><thead><tr><th>ID</th><th>Nombre</th></tr></thead>
+    <div class="scroll-table" tabindex="0" role="region" aria-label="Tabla desplazable"><table th:if="${plants != null}"><thead><tr><th>ID</th><th>Nombre</th></tr></thead>
         <tbody><tr th:each="p : ${plants}"><td th:text="${p.id}"></td><td th:text="${p.name}"></td></tr></tbody>
     </table></div>
     <section th:if="${capacity != null}">

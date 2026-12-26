@@ -2,9 +2,9 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Asignaciones · Ecoembes</title><link rel="stylesheet" th:href="@{/style.css}"></head>
-<body><header th:replace="~{navigation :: navigation}"></header>
-<main>
-    <h1>Asignaciones</h1>
+<body class="app-page page-assignments"><header th:replace="~{navigation :: navigation}"></header>
+<main id="contenido" tabindex="-1">
+    <div class="page-heading"><p class="eyebrow">OPERACIONES · GESTIÓN DEL RECICLAJE</p><h1>Asignaciones</h1><p class="page-description">Consulta las asignaciones registradas y destina contenedores a una planta.</p></div>
     <form th:action="@{/assignments}" method="get" th:if="${plants != null}">
         <label>Planta <select name="plantId" required>
             <option value="">Selecciona una planta</option>
@@ -17,12 +17,12 @@
     <p th:if="${error}" th:text="${error}" role="alert"></p>
     <section th:if="${capacity != null and containers != null}">
         <h2>Nueva asignación</h2>
-        <p>Capacidad disponible: <strong th:text="${capacity.availableTons}"></strong> toneladas.</p>
+        <p class="capacity-callout">Capacidad disponible: <strong th:text="${capacity.availableTons}"></strong> toneladas.</p>
         <p>Selecciona uno o varios contenedores. El servidor comprobará las lecturas, los duplicados y la capacidad.</p>
         <form th:action="@{/assignments}" method="post">
             <input type="hidden" name="plantId" th:value="${plantId}">
             <input type="hidden" name="date" th:value="${date}">
-            <div class="scroll-table"><table><thead><tr><th>Seleccionar</th><th>ID</th><th>Dirección</th><th>Envases</th><th>Toneladas</th></tr></thead>
+            <div class="scroll-table" tabindex="0" role="region" aria-label="Tabla desplazable"><table><thead><tr><th>Seleccionar</th><th>ID</th><th>Dirección</th><th>Envases</th><th>Toneladas</th></tr></thead>
                 <tbody><tr th:each="c : ${containers}">
                     <td><input type="checkbox" name="containerIds" th:value="${c.id}" th:aria-label="${'Seleccionar '+c.id}" th:disabled="${c.packageCount == null}"></td>
                     <td th:text="${c.id}"></td><td th:text="${c.address}"></td>
@@ -35,7 +35,7 @@
     </section>
     <section th:if="${assignments != null}">
         <h2>Asignaciones registradas</h2>
-        <div class="scroll-table"><table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
+        <div class="scroll-table" tabindex="0" role="region" aria-label="Tabla desplazable"><table><thead><tr><th>ID</th><th>Contenedores</th><th>Núm. contenedores</th><th>Envases</th><th>Toneladas</th><th>Responsable</th><th>Registro</th></tr></thead>
             <tbody><tr th:each="a : ${assignments}">
                 <td th:text="${a.id}"></td><td th:text="${a.containerIds}"></td><td th:text="${a.containerCount}"></td>
                 <td th:text="${a.totalPackages}"></td><td th:text="${a.totalTons}"></td>
