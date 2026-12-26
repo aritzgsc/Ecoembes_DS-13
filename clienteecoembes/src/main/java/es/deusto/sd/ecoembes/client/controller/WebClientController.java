@@ -161,4 +161,22 @@ public class WebClientController {
         }
         return "readings";
     }
+
+    @GetMapping("/plants")
+    public String plants(HttpSession session, Model model) {
+        Long token = (Long) session.getAttribute("token");
+        if (token == null) {
+            return "redirect:/login";
+        }
+        try {
+            model.addAttribute("plants", serviceProxy.getPlants(token));
+        } catch (ServiceProxyException e) {
+            if (e.getStatus() == 401) {
+                session.invalidate();
+                return "redirect:/login";
+            }
+            model.addAttribute("error", e.getMessage());
+        }
+        return "plants";
+    }
 }

@@ -1,0 +1,12 @@
+<!-- Nuevo para P3 con ayuda de ChatGPT. -->
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plantas · Ecoembes</title></head>
+<body><header th:replace="~{navigation :: navigation}"></header>
+<main>
+    <h1>Plantas de reciclaje</h1>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <table th:if="${plants != null}"><thead><tr><th>ID</th><th>Nombre</th></tr></thead>
+        <tbody><tr th:each="p : ${plants}"><td th:text="${p.id}"></td><td th:text="${p.name}"></td></tr></tbody>
+    </table>
+</main></body></html>
